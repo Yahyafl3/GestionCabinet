@@ -23,8 +23,6 @@ public class ScanCIN {
     @JoinColumn(name = "patient_id")
     private Patient patient;
 
-    @ManyToOne
-    @JoinColumn(name = "service_ocr_id")
-    private ServiceOCR serviceocr;
+
 
 }
