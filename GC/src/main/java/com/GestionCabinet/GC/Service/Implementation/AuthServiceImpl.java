@@ -6,10 +6,12 @@ import com.GestionCabinet.GC.dto.UtilisateurDTO;
 import com.GestionCabinet.GC.entities.User;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.stereotype.Service;
 
 @RequiredArgsConstructor
+@Service
 public class AuthServiceImpl implements AuthService {
-private final AuthService authService;
+private final AuthRepository authRepository;
     @Override
     public User register(UtilisateurDTO dto) {
         return null;

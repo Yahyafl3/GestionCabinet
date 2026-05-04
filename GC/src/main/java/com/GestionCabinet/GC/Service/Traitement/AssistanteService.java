@@ -6,7 +6,6 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
-@Service
 public interface AssistanteService {
     Assistante createAssistante(AssistanteDTO dto) ;
     AssistanteDTO getAssistanteById(Long id) ;

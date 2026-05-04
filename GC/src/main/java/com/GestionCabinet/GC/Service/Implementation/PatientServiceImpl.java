@@ -5,10 +5,12 @@ import com.GestionCabinet.GC.dto.PatientDTO;
 import com.GestionCabinet.GC.entities.Patient;
 import com.GestionCabinet.GC.entities.ScanCIN;
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 @RequiredArgsConstructor
+@Service
 public class PatientServiceImpl implements PatientService {
     private final PatientService patientService;
     @Override

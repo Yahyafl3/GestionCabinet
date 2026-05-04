@@ -6,7 +6,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
-@Service
+
 public interface ConsultationService {
     Consultation createConsultation(ConsultationDTO dto) ;
     ConsultationDTO getConsultationById(Long id) ;

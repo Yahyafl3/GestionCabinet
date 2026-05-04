@@ -1,14 +1,17 @@
 package com.GestionCabinet.GC.Service.Implementation;
 
+import com.GestionCabinet.GC.Repository.ConsultationRepository;
 import com.GestionCabinet.GC.Service.Traitement.ConsultationService;
 import com.GestionCabinet.GC.dto.ConsultationDTO;
 import com.GestionCabinet.GC.entities.Consultation;
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 @RequiredArgsConstructor
+@Service
 public class ConsultationServiceImpl implements ConsultationService {
-    private final ConsultationService consultationService;
+    private final ConsultationRepository consultationRepository;
 
     @Override
     public Consultation createConsultation(ConsultationDTO dto) {

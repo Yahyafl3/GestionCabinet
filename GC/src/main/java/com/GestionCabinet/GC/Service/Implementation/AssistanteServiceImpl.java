@@ -5,10 +5,11 @@ import com.GestionCabinet.GC.Service.Traitement.AssistanteService;
 import com.GestionCabinet.GC.dto.AssistanteDTO;
 import com.GestionCabinet.GC.entities.Assistante;
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 @RequiredArgsConstructor
-
+@Service
 public class AssistanteServiceImpl implements AssistanteService {
     private final AssistanteRepository assistanteRepository;
 
