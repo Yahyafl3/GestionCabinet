@@ -4,9 +4,6 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.ArrayList;
-import java.util.List;
-
 @Entity
 @Data
 @NoArgsConstructor
@@ -17,14 +14,10 @@ public class ScanCIN {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String image;
-    private String texteExtrait;
+    private String Text_Extrait;
 
     @OneToOne
     @JoinColumn(name = "patient_id")
     private Patient patient;
-
-    @ManyToOne
-    @JoinColumn(name = "service_ocr_id")
-    private ServiceOCR serviceocr;
 
 }

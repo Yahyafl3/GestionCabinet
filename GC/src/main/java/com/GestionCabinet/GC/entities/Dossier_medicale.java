@@ -16,7 +16,7 @@ public class Dossier_medicale
 {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private long id;
+    private Long id;
     private String antecedants;
     private String allergies;
     private String observations;
