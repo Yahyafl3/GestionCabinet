@@ -1,6 +1,6 @@
 package com.GestionCabinet.GC.Service.Implementation;
 
-import com.GestionCabinet.GC.Service.Traitment.RendezVousService;
+import com.GestionCabinet.GC.Service.Traitement.RendezVousService;
 import com.GestionCabinet.GC.dto.RendezVousDTO;
 import com.GestionCabinet.GC.entities.RendezVous;
 import com.GestionCabinet.GC.enumration.StatutRendezvous;

@@ -1,7 +1,6 @@
-package com.GestionCabinet.GC.Service.Traitment;
+package com.GestionCabinet.GC.Service.Traitement;
 
 import com.GestionCabinet.GC.dto.PrescriptionDTO;
-import com.GestionCabinet.GC.entities.Prescription;
 
 public interface PrescriptionService {
 

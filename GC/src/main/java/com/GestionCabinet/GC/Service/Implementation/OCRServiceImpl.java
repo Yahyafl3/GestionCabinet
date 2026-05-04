@@ -1,8 +1,7 @@
 package com.GestionCabinet.GC.Service.Implementation;
 
 import com.GestionCabinet.GC.Repository.ScancinRepository;
-import com.GestionCabinet.GC.Service.Traitment.OCRService;
-import com.GestionCabinet.GC.entities.RendezVous;
+import com.GestionCabinet.GC.Service.Traitement.OCRService;
 import com.GestionCabinet.GC.entities.ScanCIN;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

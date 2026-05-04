@@ -1,4 +1,4 @@
-package com.GestionCabinet.GC.Service.Traitment;
+package com.GestionCabinet.GC.Service.Traitement;
 
 import com.GestionCabinet.GC.dto.RendezVousDTO;
 import com.GestionCabinet.GC.entities.RendezVous;

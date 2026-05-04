@@ -1,4 +1,4 @@
-package com.GestionCabinet.GC.Service.Traitment;
+package com.GestionCabinet.GC.Service.Traitement;
 
 import com.GestionCabinet.GC.dto.FactureDTO;
 import com.GestionCabinet.GC.entities.Facture;

@@ -1,7 +1,7 @@
 package com.GestionCabinet.GC.Service.Implementation;
 
 import com.GestionCabinet.GC.Repository.FactureRepository;
-import com.GestionCabinet.GC.Service.Traitment.FactureService;
+import com.GestionCabinet.GC.Service.Traitement.FactureService;
 import com.GestionCabinet.GC.dto.FactureDTO;
 import com.GestionCabinet.GC.entities.Facture;
 import lombok.RequiredArgsConstructor;

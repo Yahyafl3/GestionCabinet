@@ -1,7 +1,7 @@
 package com.GestionCabinet.GC.Service.Implementation;
 
 import com.GestionCabinet.GC.Repository.PrescriptionRepository;
-import com.GestionCabinet.GC.Service.Traitment.PrescriptionService;
+import com.GestionCabinet.GC.Service.Traitement.PrescriptionService;
 import com.GestionCabinet.GC.dto.PrescriptionDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

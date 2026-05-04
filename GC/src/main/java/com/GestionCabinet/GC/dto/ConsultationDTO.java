@@ -20,4 +20,5 @@ public class ConsultationDTO {
     private Long dentisteId;
     private Long prescriptionId;
     private Long factureId;
+    private Long sksk;
 }

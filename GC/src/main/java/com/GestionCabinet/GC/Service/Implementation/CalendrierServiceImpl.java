@@ -1,7 +1,7 @@
 package com.GestionCabinet.GC.Service.Implementation;
 
 import com.GestionCabinet.GC.Repository.CalendrierRepository;
-import com.GestionCabinet.GC.Service.Traitment.CalendrierService;
+import com.GestionCabinet.GC.Service.Traitement.CalendrierService;
 import com.GestionCabinet.GC.dto.CalendrierDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
