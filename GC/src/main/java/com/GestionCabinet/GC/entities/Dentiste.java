@@ -12,6 +12,7 @@ import java.util.List;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@DiscriminatorValue("Dentiste")
 public class Dentiste extends User {
 
     private String nom;
