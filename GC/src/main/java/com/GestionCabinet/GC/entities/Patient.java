@@ -5,8 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.time.LocalDate;
-
+import java.util.Date;
 
 @Entity
 @NoArgsConstructor
@@ -19,7 +18,7 @@ public class Patient extends User {
     private String prenom;
     private String cin;
     private String email;
-    private LocalDate dateNaissance;
+    private Date dateNaissance;
 
     @OneToOne
     @JoinColumn(name = "dossier_medical_id")
