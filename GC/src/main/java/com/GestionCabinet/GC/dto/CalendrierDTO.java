@@ -15,4 +15,7 @@ public class CalendrierDTO {
     private LocalTime heureDebut;
     private LocalTime heureFin;
     private String type;
+    private Long dentisteId;
+    private Long assistanteId;
+
 }
