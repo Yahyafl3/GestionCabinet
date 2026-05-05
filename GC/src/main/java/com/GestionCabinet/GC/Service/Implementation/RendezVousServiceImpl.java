@@ -1,5 +1,6 @@
 package com.GestionCabinet.GC.Service.Implementation;
 
+import com.GestionCabinet.GC.Repository.RendezVousRepository;
 import com.GestionCabinet.GC.Service.Traitement.RendezVousService;
 import com.GestionCabinet.GC.dto.RendezVousDTO;
 import com.GestionCabinet.GC.entities.RendezVous;
@@ -11,8 +12,8 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class RendezVousServiceImpl implements RendezVousService {
+    private final RendezVousRepository rendezVousRepository;
 
-    private final RendezVous rendezVous;
     @Override
     public RendezVous createRendezVous(RendezVousDTO dto) {
         return null;

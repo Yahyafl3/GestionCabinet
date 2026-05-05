@@ -1,5 +1,6 @@
 package com.GestionCabinet.GC.Service.Implementation;
 
+import com.GestionCabinet.GC.Repository.PatientRepository;
 import com.GestionCabinet.GC.Service.Traitement.PatientService;
 import com.GestionCabinet.GC.dto.PatientDTO;
 import com.GestionCabinet.GC.entities.Patient;
@@ -12,7 +13,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @Service
 public class PatientServiceImpl implements PatientService {
-    private final PatientService patientService;
+    private final PatientRepository patientRepository;
     @Override
     public Patient createPatient(PatientDTO dto) {
         return null;
