@@ -5,6 +5,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 public interface OCRService {
     String extractTextFromImage(MultipartFile file);
-    ScanCIN saveScanCIN(MultipartFile file, Long patientId);  // ← signature mise à jour
+    String extractText(MultipartFile file);
+    ScanCIN saveScanCIN(MultipartFile file, Long patientId);
     ScanCIN getScanByPatient(Long patientId);
 }

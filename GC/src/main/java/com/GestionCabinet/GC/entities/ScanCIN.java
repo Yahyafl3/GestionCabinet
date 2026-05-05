@@ -14,7 +14,7 @@ public class ScanCIN {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String image;
-    private String Text_Extrait;
+    private String texteExtrait;
 
     @OneToOne
     @JoinColumn(name = "patient_id")

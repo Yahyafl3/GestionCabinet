@@ -24,9 +24,6 @@ public class RendezVousServiceImpl implements RendezVousService {
     private final PatientRepository patientRepository;
     private final AssistanteRepository assistanteRepository;
 
-    // ─────────────────────────────────────────────
-    // CREATE
-    // ─────────────────────────────────────────────
 
     @Override
     public RendezVous createRendezVous(RendezVousDTO dto) {
@@ -42,9 +39,7 @@ public class RendezVousServiceImpl implements RendezVousService {
         return rendezVousRepository.save(rendezVous);
     }
 
-    // ─────────────────────────────────────────────
-    // READ
-    // ─────────────────────────────────────────────
+
 
     @Override
     public RendezVousDTO getRendezVousById(Long id) {
@@ -62,9 +57,6 @@ public class RendezVousServiceImpl implements RendezVousService {
                 .collect(Collectors.toList());
     }
 
-    // ─────────────────────────────────────────────
-    // UPDATE
-    // ─────────────────────────────────────────────
 
     @Override
     public RendezVousDTO updateStatut(Long id, StatutRendezvous statut) {
@@ -76,9 +68,7 @@ public class RendezVousServiceImpl implements RendezVousService {
         return mapToDTO(rendezVousRepository.save(rendezVous));
     }
 
-    // ─────────────────────────────────────────────
-    // DELETE
-    // ─────────────────────────────────────────────
+
 
     @Override
     public void deleteRendezVous(Long id) {
@@ -89,9 +79,7 @@ public class RendezVousServiceImpl implements RendezVousService {
         rendezVousRepository.deleteById(id);
     }
 
-    // ─────────────────────────────────────────────
-    // Mapping helpers
-    // ─────────────────────────────────────────────
+
 
     private RendezVousDTO mapToDTO(RendezVous rendezVous) {
         RendezVousDTO dto = new RendezVousDTO();
