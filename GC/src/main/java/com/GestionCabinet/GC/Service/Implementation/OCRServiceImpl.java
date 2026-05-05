@@ -21,9 +21,6 @@ public class OCRServiceImpl implements OCRService {
     private final ScancinRepository scancinRepository;
     private final Tesseract tesseract;
 
-    // ─────────────────────────────────────────────
-    // OCR - Extraire le texte de l'image
-    // ─────────────────────────────────────────────
 
     @Override
     public String extractTextFromImage(MultipartFile file) {
@@ -37,16 +34,14 @@ public class OCRServiceImpl implements OCRService {
         }
     }
 
-    // ─────────────────────────────────────────────
-    // SAVE
-    // ─────────────────────────────────────────────
+
 
     @Override
     public ScanCIN saveScanCIN(MultipartFile file, Long patientId) {
-        // Extraire le texte via OCR
+
         String texteExtrait = extractTextFromImage(file);
 
-        // Créer et sauvegarder le ScanCIN
+
         ScanCIN scan = new ScanCIN();
         scan.setImage(file.getOriginalFilename());
         scan.setText_Extrait(texteExtrait);
@@ -54,9 +49,7 @@ public class OCRServiceImpl implements OCRService {
         return scancinRepository.save(scan);
     }
 
-    // ─────────────────────────────────────────────
-    // READ
-    // ─────────────────────────────────────────────
+
 
     @Override
     public ScanCIN getScanByPatient(Long patientId) {
