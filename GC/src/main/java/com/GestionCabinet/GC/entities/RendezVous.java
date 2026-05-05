@@ -4,12 +4,8 @@ import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.hibernate.mapping.Array;
-import org.hibernate.mapping.List;
-
 import java.time.LocalDate;
 import java.time.LocalTime;
-import java.util.ArrayList;
 
 @Entity
 @Data

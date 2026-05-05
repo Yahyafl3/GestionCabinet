@@ -1,9 +1,6 @@
 package com.GestionCabinet.GC.entities;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -21,4 +18,8 @@ public class Facture {
     private float montant;
     private Date date;
     private String statut;
+
+    @OneToOne
+    @JoinColumn(name = "consultation_id")
+    private Consultation consultation;
 }

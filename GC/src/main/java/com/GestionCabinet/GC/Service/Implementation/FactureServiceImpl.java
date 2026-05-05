@@ -4,43 +4,91 @@ import com.GestionCabinet.GC.Repository.FactureRepository;
 import com.GestionCabinet.GC.Service.Traitement.FactureService;
 import com.GestionCabinet.GC.dto.FactureDTO;
 import com.GestionCabinet.GC.entities.Facture;
+import com.GestionCabinet.GC.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.stream.Collectors;
+
 @Service
 @RequiredArgsConstructor
 public class FactureServiceImpl implements FactureService {
 
     private final FactureRepository factureRepository;
 
+
+
     @Override
     public Facture createFacture(FactureDTO dto) {
-        return null;
+        Facture facture = mapToEntity(dto);
+        return factureRepository.save(facture);
     }
+
+
 
     @Override
     public FactureDTO getFactureById(Long id) {
-        return null;
-    }
-
-    @Override
-    public FactureDTO getFactureByConsultation(Long consultationId) {
-        return null;
-    }
-
-    @Override
-    public FactureDTO updateStatut(Long id, String statut) {
-        return null;
+        Facture facture = factureRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Facture introuvable avec l'id : " + id));
+        return mapToDTO(facture);
     }
 
     @Override
     public List<FactureDTO> getAllFactures() {
-        return List.of();
+        return factureRepository.findAll()
+                .stream()
+                .map(this::mapToDTO)
+                .collect(Collectors.toList());
     }
 
     @Override
-    public void deleteFactureById(Long id) {
+    public FactureDTO getFactureByConsultation(Long consultationId) {
+        Facture facture = factureRepository.findByConsultationId(consultationId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Facture introuvable pour la consultation id : " + consultationId));
+        return mapToDTO(facture);
+    }
 
+
+
+    @Override
+    public FactureDTO updateStatut(Long id, String statut) {
+        Facture facture = factureRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Facture introuvable avec l'id : " + id));
+        facture.setStatut(statut);
+        return mapToDTO(factureRepository.save(facture));
+    }
+
+
+
+    @Override
+    public void deleteFactureById(Long id) {
+        if (!factureRepository.existsById(id)) {
+            throw new ResourceNotFoundException(
+                    "Facture introuvable avec l'id : " + id);
+        }
+        factureRepository.deleteById(id);
+    }
+
+
+
+    private FactureDTO mapToDTO(Facture facture) {
+        FactureDTO dto = new FactureDTO();
+        dto.setId(facture.getId());
+        dto.setMontant(facture.getMontant());
+        dto.setDate(facture.getDate());
+        dto.setStatut(facture.getStatut());
+        return dto;
+    }
+
+    private Facture mapToEntity(FactureDTO dto) {
+        Facture facture = new Facture();
+        facture.setMontant(dto.getMontant());
+        facture.setDate(dto.getDate());
+        facture.setStatut(dto.getStatut());
+        return facture;
     }
 }

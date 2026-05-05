@@ -1,41 +1,124 @@
 package com.GestionCabinet.GC.Service.Implementation;
 
+import com.GestionCabinet.GC.Repository.AssistanteRepository;
+import com.GestionCabinet.GC.Repository.PatientRepository;
 import com.GestionCabinet.GC.Repository.RendezVousRepository;
 import com.GestionCabinet.GC.Service.Traitement.RendezVousService;
 import com.GestionCabinet.GC.dto.RendezVousDTO;
+import com.GestionCabinet.GC.entities.Assistante;
+import com.GestionCabinet.GC.entities.Patient;
 import com.GestionCabinet.GC.entities.RendezVous;
 import com.GestionCabinet.GC.enumration.StatutRendezvous;
+import com.GestionCabinet.GC.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.stream.Collectors;
+
 @Service
 @RequiredArgsConstructor
 public class RendezVousServiceImpl implements RendezVousService {
+
     private final RendezVousRepository rendezVousRepository;
+    private final PatientRepository patientRepository;
+    private final AssistanteRepository assistanteRepository;
+
+    // ─────────────────────────────────────────────
+    // CREATE
+    // ─────────────────────────────────────────────
 
     @Override
     public RendezVous createRendezVous(RendezVousDTO dto) {
-        return null;
+        Patient patient = patientRepository.findById(dto.getPatientId())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Patient introuvable avec l'id : " + dto.getPatientId()));
+
+        Assistante assistante = assistanteRepository.findById(dto.getAssistanteId())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Assistante introuvable avec l'id : " + dto.getAssistanteId()));
+
+        RendezVous rendezVous = mapToEntity(dto, patient, assistante);
+        return rendezVousRepository.save(rendezVous);
     }
+
+    // ─────────────────────────────────────────────
+    // READ
+    // ─────────────────────────────────────────────
 
     @Override
     public RendezVousDTO getRendezVousById(Long id) {
-        return null;
+        RendezVous rendezVous = rendezVousRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "RendezVous introuvable avec l'id : " + id));
+        return mapToDTO(rendezVous);
     }
 
     @Override
     public List<RendezVousDTO> getRendezVousByPatient(Long patientId) {
-        return List.of();
+        return rendezVousRepository.findByPatientId(patientId)
+                .stream()
+                .map(this::mapToDTO)
+                .collect(Collectors.toList());
     }
+
+    // ─────────────────────────────────────────────
+    // UPDATE
+    // ─────────────────────────────────────────────
 
     @Override
     public RendezVousDTO updateStatut(Long id, StatutRendezvous statut) {
-        return null;
+        RendezVous rendezVous = rendezVousRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "RendezVous introuvable avec l'id : " + id));
+
+        rendezVous.setStatut(statut);
+        return mapToDTO(rendezVousRepository.save(rendezVous));
     }
+
+    // ─────────────────────────────────────────────
+    // DELETE
+    // ─────────────────────────────────────────────
 
     @Override
     public void deleteRendezVous(Long id) {
+        if (!rendezVousRepository.existsById(id)) {
+            throw new ResourceNotFoundException(
+                    "RendezVous introuvable avec l'id : " + id);
+        }
+        rendezVousRepository.deleteById(id);
+    }
 
+    // ─────────────────────────────────────────────
+    // Mapping helpers
+    // ─────────────────────────────────────────────
+
+    private RendezVousDTO mapToDTO(RendezVous rendezVous) {
+        RendezVousDTO dto = new RendezVousDTO();
+        dto.setId(rendezVous.getId());
+        dto.setDate(rendezVous.getDate());
+        dto.setHeure(rendezVous.getHeure());
+        dto.setStatut(rendezVous.getStatut());
+        dto.setMotif(rendezVous.getMotif());
+
+        if (rendezVous.getPatient() != null) {
+            dto.setPatientId(rendezVous.getPatient().getId());
+        }
+        if (rendezVous.getAssistante() != null) {
+            dto.setAssistanteId(rendezVous.getAssistante().getId());
+        }
+
+        return dto;
+    }
+
+    private RendezVous mapToEntity(RendezVousDTO dto, Patient patient, Assistante assistante) {
+        RendezVous rendezVous = new RendezVous();
+        rendezVous.setDate(dto.getDate());
+        rendezVous.setHeure(dto.getHeure());
+        rendezVous.setStatut(dto.getStatut());
+        rendezVous.setMotif(dto.getMotif());
+        rendezVous.setPatient(patient);
+        rendezVous.setAssistante(assistante);
+        return rendezVous;
     }
 }
