@@ -12,11 +12,12 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @DiscriminatorValue("Assistante")
+@Data
 public class Assistante extends User{
 
     private String nom;
     private String prenom;
-    private Integer telephone;
+    private String telephone;
 
     @OneToMany(mappedBy = "assistante", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<RendezVous> rendezVous = new ArrayList<>();

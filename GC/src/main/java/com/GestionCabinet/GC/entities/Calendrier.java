@@ -9,8 +9,8 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 
 @Entity
-@Data
 @NoArgsConstructor
+@Data
 @AllArgsConstructor
 public class Calendrier {
 
@@ -21,4 +21,11 @@ public class Calendrier {
     private LocalTime heureDebut;
     private LocalTime heureFin;
     private String type;
+
+    @OneToOne(mappedBy = "calendrier")
+    private Dentiste dentiste;
+
+
+    @OneToOne(mappedBy = "calendrier")
+    private Assistante assistante;
 }

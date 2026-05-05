@@ -15,4 +15,5 @@ public class AssistanteDTO {
     private String telephone;
     private List<Long> rendezVousIds;
     private Long calendrierId;
+
 }
