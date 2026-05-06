@@ -13,4 +13,5 @@ public interface ConsultationService {
     List<ConsultationDTO> getConsultationsByPatient(Long patientId) ;
     ConsultationDTO updateConsultation(Long id, ConsultationDTO dto) ;
     void deleteConsultation(Long id) ;
+    List<ConsultationDTO> getAllConsultations();
 }
