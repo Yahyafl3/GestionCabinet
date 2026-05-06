@@ -1,6 +1,7 @@
 package com.GestionCabinet.GC.config;
 
 import net.sourceforge.tess4j.Tesseract;
+import net.sourceforge.tess4j.TesseractException;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -9,11 +10,15 @@ public class OCRConfig {
 
     @Bean
     public Tesseract tesseract() {
+
         Tesseract tesseract = new Tesseract();
-        tesseract.setDatapath("/usr/share/tesseract-ocr/4.00/tessdata");
+
+        // chemin vers tessdata
+        tesseract.setDatapath("src/main/resources/tessdata");
+
+        // langue
         tesseract.setLanguage("fra");
-        tesseract.setPageSegMode(1);
-        tesseract.setOcrEngineMode(1);
+
         return tesseract;
     }
 }

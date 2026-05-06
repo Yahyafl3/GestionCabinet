@@ -25,7 +25,13 @@ public class PrescriptionServiceImpl implements PrescriptionService {
         Prescription saved = prescriptionRepository.save(prescription);
         return mapToDTO(saved);
     }
-
+    @Override
+    public List<PrescriptionDTO> getAllPrescriptions() {
+        return prescriptionRepository.findAll()
+                .stream()
+                .map(this::mapToDTO)
+                .collect(Collectors.toList());
+    }
 
 
     @Override

@@ -26,8 +26,13 @@ public class ConsultationServiceImpl implements ConsultationService {
     private final PrescriptionRepository prescriptionRepository;
     private final FactureRepository factureRepository;
 
-    // ─── CREATE ───────────────────────────────────────────────────
     @Override
+    public List<ConsultationDTO> getAllConsultations() {
+        return consultationRepository.findAll()
+                .stream()
+                .map(this::toDTO)
+                .collect(Collectors.toList());
+    }
     public Consultation createConsultation(ConsultationDTO dto) {
 
         Consultation consultation = new Consultation();

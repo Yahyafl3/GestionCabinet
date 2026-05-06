@@ -12,4 +12,7 @@ public interface RendezVousService {
     List<RendezVousDTO> getRendezVousByPatient(Long patientId) ;
     RendezVousDTO updateStatut(Long id, StatutRendezvous statut);
     void deleteRendezVous(Long id);
+    RendezVousDTO updateRendezVous(Long id, RendezVousDTO dto);
+    List<RendezVousDTO> getAllRendezVous();
+
 }
