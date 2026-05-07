@@ -14,7 +14,14 @@ export class PatientsComponent implements OnInit {
   patients: Patient[] = [];
   showForm = false;
   isEdit = false;
-  form: Patient = { nom: '', prenom: '', dateNaissance: '', telephone: '', email: '', adresse: '' };
+  form: Patient = {
+    nom: '',
+    prenom: '',
+    cin: '',           // ✅ corrigé
+    telephone: '',
+    email: '',
+    dateNaissance: ''
+  };
 
   constructor(private patientService: PatientService) {}
 
@@ -26,7 +33,14 @@ export class PatientsComponent implements OnInit {
 
   openAdd() {
     this.isEdit = false;
-    this.form = { nom: '', prenom: '', dateNaissance: '', telephone: '', email: '', adresse: '' };
+    this.form = {
+      nom: '',
+      prenom: '',
+      cin: '',          // ✅ corrigé
+      telephone: '',
+      email: '',
+      dateNaissance: ''
+    };
     this.showForm = true;
   }
 
@@ -39,11 +53,13 @@ export class PatientsComponent implements OnInit {
   save() {
     if (this.isEdit && this.form.id) {
       this.patientService.update(this.form.id, this.form).subscribe(() => {
-        this.loadPatients(); this.showForm = false;
+        this.loadPatients();
+        this.showForm = false;
       });
     } else {
       this.patientService.create(this.form).subscribe(() => {
-        this.loadPatients(); this.showForm = false;
+        this.loadPatients();
+        this.showForm = false;
       });
     }
   }

@@ -13,21 +13,31 @@ import { FactureService, Facture } from '../core/services/facture.service';
 export class FacturesComponent implements OnInit {
   factures: Facture[] = [];
   showForm = false;
-  form: Facture = { montant: 0, dateEmission: '', statut: 'EN_ATTENTE', consultationId: 0 };
+  statuts = ['EN_ATTENTE', 'PAYEE', 'ANNULEE'];
+  form: Facture = {
+    montant: 0,
+    date: '',
+    statut: 'EN_ATTENTE',
+    consultationId: 0
+  };
 
   constructor(private factureService: FactureService) {}
 
   ngOnInit() { this.load(); }
 
-  load() { this.factureService.getAll().subscribe(data => this.factures = data); }
+  load() {
+    this.factureService.getAll().subscribe(data => this.factures = data);
+  }
 
   openAdd() {
-    this.form = { montant: 0, dateEmission: '', statut: 'EN_ATTENTE', consultationId: 0 };
+    this.form = { montant: 0, date: '', statut: 'EN_ATTENTE', consultationId: 0 };
     this.showForm = true;
   }
 
   save() {
-    this.factureService.create(this.form).subscribe(() => { this.load(); this.showForm = false; });
+    this.factureService.create(this.form).subscribe(() => {
+      this.load(); this.showForm = false;
+    });
   }
 
   updateStatut(id: number, statut: string) {

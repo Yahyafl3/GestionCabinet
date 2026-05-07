@@ -14,28 +14,45 @@ export class RendezVousComponent implements OnInit {
   rendezVousList: RendezVous[] = [];
   showForm = false;
   isEdit = false;
-  statuts = ['EN_ATTENTE', 'CONFIRME', 'ANNULE', 'TERMINE'];
-  form: RendezVous = { dateHeure: '', statut: 'EN_ATTENTE', motif: '', patientId: 0 };
+  statuts = ['PLANIFIE', 'ANNULE', 'TERMINE'];
+  form: RendezVous = {
+    date: '',
+    heure: '',
+    motif: '',
+    statut: 'PLANIFIE',
+    patientId: 0,
+    assistanteId: 0
+  };
 
   constructor(private rendezVousService: RendezVousService) {}
 
   ngOnInit() { this.load(); }
 
-  load() { this.rendezVousService.getAll().subscribe(data => this.rendezVousList = data); }
+  load() {
+    this.rendezVousService.getAll().subscribe(data => this.rendezVousList = data);
+  }
 
   openAdd() {
     this.isEdit = false;
-    this.form = { dateHeure: '', statut: 'EN_ATTENTE', motif: '', patientId: 0 };
+    this.form = { date: '', heure: '', motif: '', statut: 'PLANIFIE', patientId: 0, assistanteId: 0 };
     this.showForm = true;
   }
 
-  openEdit(r: RendezVous) { this.isEdit = true; this.form = { ...r }; this.showForm = true; }
+  openEdit(r: RendezVous) {
+    this.isEdit = true;
+    this.form = { ...r };
+    this.showForm = true;
+  }
 
   save() {
     if (this.isEdit && this.form.id) {
-      this.rendezVousService.update(this.form.id, this.form).subscribe(() => { this.load(); this.showForm = false; });
+      this.rendezVousService.update(this.form.id, this.form).subscribe(() => {
+        this.load(); this.showForm = false;
+      });
     } else {
-      this.rendezVousService.create(this.form).subscribe(() => { this.load(); this.showForm = false; });
+      this.rendezVousService.create(this.form).subscribe(() => {
+        this.load(); this.showForm = false;
+      });
     }
   }
 

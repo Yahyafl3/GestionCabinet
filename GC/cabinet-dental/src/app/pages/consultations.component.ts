@@ -14,27 +14,44 @@ export class ConsultationsComponent implements OnInit {
   consultations: Consultation[] = [];
   showForm = false;
   isEdit = false;
-  form: Consultation = { dateConsultation: '', diagnostic: '', traitement: '', notes: '', patientId: 0, rendezVousId: 0 };
+  form: Consultation = {
+    date: '',
+    diagnostic: '',
+    traitment: '',
+    notes: '',
+    patientId: 0,
+    dentisteId: 0
+  };
 
   constructor(private consultationService: ConsultationService) {}
 
   ngOnInit() { this.load(); }
 
-  load() { this.consultationService.getAll().subscribe(data => this.consultations = data); }
+  load() {
+    this.consultationService.getAll().subscribe(data => this.consultations = data);
+  }
 
   openAdd() {
     this.isEdit = false;
-    this.form = { dateConsultation: '', diagnostic: '', traitement: '', notes: '', patientId: 0, rendezVousId: 0 };
+    this.form = { date: '', diagnostic: '', traitment: '', notes: '', patientId: 0, dentisteId: 0 };
     this.showForm = true;
   }
 
-  openEdit(c: Consultation) { this.isEdit = true; this.form = { ...c }; this.showForm = true; }
+  openEdit(c: Consultation) {
+    this.isEdit = true;
+    this.form = { ...c };
+    this.showForm = true;
+  }
 
   save() {
     if (this.isEdit && this.form.id) {
-      this.consultationService.update(this.form.id, this.form).subscribe(() => { this.load(); this.showForm = false; });
+      this.consultationService.update(this.form.id, this.form).subscribe(() => {
+        this.load(); this.showForm = false;
+      });
     } else {
-      this.consultationService.create(this.form).subscribe(() => { this.load(); this.showForm = false; });
+      this.consultationService.create(this.form).subscribe(() => {
+        this.load(); this.showForm = false;
+      });
     }
   }
 

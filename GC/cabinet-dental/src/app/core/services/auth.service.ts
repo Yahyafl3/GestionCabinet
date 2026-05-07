@@ -1,35 +1,50 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { Router } from '@angular/router';
+
+export interface LoginResponse {
+  token: string;
+}
+
+export interface RegisterRequest {
+  username: string;
+  password: string;
+  role?: string;
+}
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private apiUrl = 'http://localhost:8080/api/auth';
-  private tokenKey = 'auth_token';
+  private url = 'http://localhost:8080/api/auth';
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient, private router: Router) {}
 
-  login(username: string, password: string): Observable<{ token: string }> {
-    return this.http.post<{ token: string }>(`${this.apiUrl}/login`, { username, password });
+  login(username: string, password: string): Observable<LoginResponse> {
+    return this.http.post<LoginResponse>(`${this.url}/login`, { username, password });
   }
 
-  register(userData: any): Observable<any> {
-    return this.http.post(`${this.apiUrl}/register`, userData);
+  register(data: RegisterRequest): Observable<any> {
+    return this.http.post(`${this.url}/register`, data); // ✅ ajouté
   }
 
   saveToken(token: string): void {
-    localStorage.setItem(this.tokenKey, token);
+    localStorage.setItem('token', token);
   }
 
   getToken(): string | null {
-    return localStorage.getItem(this.tokenKey);
+    return localStorage.getItem('token');
   }
 
-  isAuthenticated(): boolean {
+  isLoggedIn(): boolean {
     return !!this.getToken();
   }
 
+  isAuthenticated(): boolean {
+    return !!this.getToken(); // ✅ ajouté
+  }
+
   logout(): void {
-    localStorage.removeItem(this.tokenKey);
+    localStorage.removeItem('token');
+    this.router.navigate(['/login']);
   }
 }

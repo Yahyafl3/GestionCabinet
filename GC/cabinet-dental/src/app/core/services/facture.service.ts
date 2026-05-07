@@ -4,35 +4,31 @@ import { Observable } from 'rxjs';
 
 export interface Facture {
   id?: number;
-  consultationId: number;
   montant: number;
-  dateEmission: string;
+  date: string;          // ✅ date pas dateEmission
   statut: string;
+  consultationId: number;
 }
 
 @Injectable({ providedIn: 'root' })
 export class FactureService {
-  private apiUrl = 'http://localhost:8080/api/factures';
+  private url = 'http://localhost:8080/api/factures';
 
   constructor(private http: HttpClient) {}
 
   getAll(): Observable<Facture[]> {
-    return this.http.get<Facture[]>(this.apiUrl);
+    return this.http.get<Facture[]>(this.url);
   }
 
-  getById(id: number): Observable<Facture> {
-    return this.http.get<Facture>(`${this.apiUrl}/${id}`);
+  create(f: Facture): Observable<Facture> {
+    return this.http.post<Facture>(this.url, f);
   }
 
-  create(facture: Facture): Observable<Facture> {
-    return this.http.post<Facture>(this.apiUrl, facture);
-  }
-
-  update(id: number, facture: Facture): Observable<Facture> {
-    return this.http.put<Facture>(`${this.apiUrl}/${id}`, facture);
+  update(id: number, f: Facture): Observable<Facture> {
+    return this.http.put<Facture>(`${this.url}/${id}`, f);
   }
 
   delete(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/${id}`);
+    return this.http.delete<void>(`${this.url}/${id}`);
   }
 }

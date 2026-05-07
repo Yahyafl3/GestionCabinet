@@ -4,37 +4,37 @@ import { Observable } from 'rxjs';
 
 export interface Consultation {
   id?: number;
-  patientId: number;
-  rendezVousId: number;
-  dateConsultation: string;
+  date: string;        // ✅ date pas dateConsultation
   diagnostic: string;
-  traitement: string;
+  traitment: string;   // ✅ traitment pas traitement (comme Spring Boot)
   notes: string;
+  patientId: number;
+  dentisteId: number;  // ✅ dentisteId pas rendezVousId
 }
 
 @Injectable({ providedIn: 'root' })
 export class ConsultationService {
-  private apiUrl = 'http://localhost:8080/api/consultations';
+  private url = 'http://localhost:8080/api/consultations';
 
   constructor(private http: HttpClient) {}
 
   getAll(): Observable<Consultation[]> {
-    return this.http.get<Consultation[]>(this.apiUrl);
+    return this.http.get<Consultation[]>(this.url);
   }
 
   getById(id: number): Observable<Consultation> {
-    return this.http.get<Consultation>(`${this.apiUrl}/${id}`);
+    return this.http.get<Consultation>(`${this.url}/${id}`);
   }
 
-  create(consultation: Consultation): Observable<Consultation> {
-    return this.http.post<Consultation>(this.apiUrl, consultation);
+  create(c: Consultation): Observable<Consultation> {
+    return this.http.post<Consultation>(this.url, c);
   }
 
-  update(id: number, consultation: Consultation): Observable<Consultation> {
-    return this.http.put<Consultation>(`${this.apiUrl}/${id}`, consultation);
+  update(id: number, c: Consultation): Observable<Consultation> {
+    return this.http.put<Consultation>(`${this.url}/${id}`, c);
   }
 
   delete(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/${id}`);
+    return this.http.delete<void>(`${this.url}/${id}`);
   }
 }

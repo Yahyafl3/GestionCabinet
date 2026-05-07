@@ -6,35 +6,35 @@ export interface Patient {
   id?: number;
   nom: string;
   prenom: string;
-  dateNaissance: string;
+  cin: string;        // ✅ cin pas adresse
   telephone: string;
   email: string;
-  adresse: string;
+  dateNaissance: string;
 }
 
 @Injectable({ providedIn: 'root' })
 export class PatientService {
-  private apiUrl = 'http://localhost:8080/api/patients';
+  private url = 'http://localhost:8080/api/patients';
 
   constructor(private http: HttpClient) {}
 
   getAll(): Observable<Patient[]> {
-    return this.http.get<Patient[]>(this.apiUrl);
+    return this.http.get<Patient[]>(this.url);
   }
 
   getById(id: number): Observable<Patient> {
-    return this.http.get<Patient>(`${this.apiUrl}/${id}`);
+    return this.http.get<Patient>(`${this.url}/${id}`);
   }
 
-  create(patient: Patient): Observable<Patient> {
-    return this.http.post<Patient>(this.apiUrl, patient);
+  create(p: Patient): Observable<Patient> {
+    return this.http.post<Patient>(this.url, p);
   }
 
-  update(id: number, patient: Patient): Observable<Patient> {
-    return this.http.put<Patient>(`${this.apiUrl}/${id}`, patient);
+  update(id: number, p: Patient): Observable<Patient> {
+    return this.http.put<Patient>(`${this.url}/${id}`, p);
   }
 
   delete(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/${id}`);
+    return this.http.delete<void>(`${this.url}/${id}`);
   }
 }
