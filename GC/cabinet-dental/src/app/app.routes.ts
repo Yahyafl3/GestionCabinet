@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard'; // ✅ minuscule
+import { roleGuard } from './core/guards/role.guard';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
@@ -14,12 +15,12 @@ export const routes: Routes = [
   {
     path: 'dashboard',
     loadComponent: () => import('./pages/dashboard.component').then(m => m.DashboardComponent),
-    canActivate: [authGuard]
+    canActivate: [authGuard, roleGuard(['ADMIN', 'DENTISTE', 'ASSISTANTE'])]
   },
   {
     path: 'patients',
     loadComponent: () => import('./pages/patients.component').then(m => m.PatientsComponent),
-    canActivate: [authGuard]
+    canActivate: [authGuard, roleGuard(['ADMIN', 'DENTISTE', 'ASSISTANTE'])]
   },
   {
     path: 'rendezvous',
@@ -29,12 +30,12 @@ export const routes: Routes = [
   {
     path: 'consultations',
     loadComponent: () => import('./pages/consultations.component').then(m => m.ConsultationsComponent),
-    canActivate: [authGuard]
+    canActivate: [authGuard, roleGuard(['ADMIN', 'DENTISTE', 'ASSISTANTE'])]
   },
   {
     path: 'factures',
     loadComponent: () => import('./pages/factures.component').then(m => m.FacturesComponent),
-    canActivate: [authGuard]
+    canActivate: [authGuard, roleGuard(['ADMIN', 'DENTISTE', 'ASSISTANTE'])]
   },
   { path: '**', redirectTo: 'login' }
 ];

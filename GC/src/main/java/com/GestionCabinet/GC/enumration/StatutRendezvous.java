@@ -1,8 +1,9 @@
 package com.GestionCabinet.GC.enumration;
 
 public enum StatutRendezvous {
-    Planifier,
-    Annuler,
-    Terminer
-
+    PLANIFIE,
+    CONFIRME,
+    ANNULE,
+    TERMINE,
+    EN_ATTENTE
 }

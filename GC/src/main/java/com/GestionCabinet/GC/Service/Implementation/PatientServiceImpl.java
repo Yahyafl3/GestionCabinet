@@ -1,5 +1,11 @@
 package com.GestionCabinet.GC.Service.Implementation;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
 import com.GestionCabinet.GC.Repository.PatientRepository;
 import com.GestionCabinet.GC.Repository.ScancinRepository;
 import com.GestionCabinet.GC.Service.Traitement.OCRService;
@@ -8,12 +14,8 @@ import com.GestionCabinet.GC.dto.PatientDTO;
 import com.GestionCabinet.GC.entities.Patient;
 import com.GestionCabinet.GC.entities.ScanCIN;
 import com.GestionCabinet.GC.exception.ResourceNotFoundException;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
 
-import java.util.List;
-import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
@@ -60,6 +62,7 @@ public class PatientServiceImpl implements PatientService {
         patient.setNom(dto.getNom());
         patient.setPrenom(dto.getPrenom());
         patient.setCin(dto.getCin());
+        patient.setTelephone(dto.getTelephone());
         patient.setEmail(dto.getEmail());
         patient.setDateNaissance(dto.getDateNaissance());
 
@@ -87,7 +90,7 @@ public class PatientServiceImpl implements PatientService {
         // Créer et sauvegarder le ScanCIN
         ScanCIN scan = new ScanCIN();
         scan.setImage(file.getOriginalFilename());
-        scan.setText_Extrait(texteExtrait);
+        scan.setTexteExtrait(texteExtrait);
 
         return scancinRepository.save(scan);
     }
@@ -100,6 +103,7 @@ public class PatientServiceImpl implements PatientService {
         dto.setNom(patient.getNom());
         dto.setPrenom(patient.getPrenom());
         dto.setCin(patient.getCin());
+        dto.setTelephone(patient.getTelephone());
         dto.setEmail(patient.getEmail());
         dto.setDateNaissance(patient.getDateNaissance());
 
@@ -112,11 +116,19 @@ public class PatientServiceImpl implements PatientService {
 
     private Patient mapToEntity(PatientDTO dto) {
         Patient patient = new Patient();
+        
+        // Champs obligatoires de User (classe parente)
+        patient.setUsername(dto.getCin() != null ? dto.getCin() : dto.getEmail());
+        patient.setPassword("PATIENT_NO_LOGIN"); // Les patients ne se connectent pas
+        
+        // Champs spécifiques au Patient
         patient.setNom(dto.getNom());
         patient.setPrenom(dto.getPrenom());
         patient.setCin(dto.getCin());
+        patient.setTelephone(dto.getTelephone());
         patient.setEmail(dto.getEmail());
         patient.setDateNaissance(dto.getDateNaissance());
+        
         return patient;
     }
 }

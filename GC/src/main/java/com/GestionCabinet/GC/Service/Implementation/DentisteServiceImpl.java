@@ -1,5 +1,10 @@
 package com.GestionCabinet.GC.Service.Implementation;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
+import org.springframework.stereotype.Service;
+
 import com.GestionCabinet.GC.Repository.CalendrierRepository;
 import com.GestionCabinet.GC.Repository.ConsultationRepository;
 import com.GestionCabinet.GC.Repository.DentisteRrepository;
@@ -8,12 +13,9 @@ import com.GestionCabinet.GC.dto.DentisteDTO;
 import com.GestionCabinet.GC.entities.Calendrier;
 import com.GestionCabinet.GC.entities.Consultation;
 import com.GestionCabinet.GC.entities.Dentiste;
+
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-
-import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 @Transactional
@@ -29,6 +31,12 @@ public class DentisteServiceImpl implements DentisteService {
     public Dentiste createDentiste(DentisteDTO dto) {
 
         Dentiste dentiste = new Dentiste();
+        
+        // Champs obligatoires de User (classe parente)
+        dentiste.setUsername(dto.getNom() + "." + dto.getPrenom());
+        dentiste.setPassword("TEMP_PASSWORD"); // À changer lors de la première connexion
+        
+        // Champs spécifiques au Dentiste
         dentiste.setNom(dto.getNom());
         dentiste.setPrenom(dto.getPrenom());
         dentiste.setSpecialite(dto.getSpecialite());

@@ -1,5 +1,10 @@
 package com.GestionCabinet.GC.Service.Implementation;
 
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
 import com.GestionCabinet.GC.Repository.AssistanteRepository;
 import com.GestionCabinet.GC.Repository.CalendrierRepository;
 import com.GestionCabinet.GC.Repository.RendezVousRepository;
@@ -8,11 +13,8 @@ import com.GestionCabinet.GC.dto.AssistanteDTO;
 import com.GestionCabinet.GC.entities.Assistante;
 import com.GestionCabinet.GC.entities.Calendrier;
 import com.GestionCabinet.GC.entities.RendezVous;
-import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
 
-import java.util.List;
+import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @Service
 public class AssistanteServiceImpl implements AssistanteService {
@@ -31,6 +33,11 @@ public class AssistanteServiceImpl implements AssistanteService {
 
         Assistante assistante = new Assistante();
 
+        // Champs obligatoires de User (classe parente)
+        assistante.setUsername(dto.getNom() + "." + dto.getPrenom());
+        assistante.setPassword("TEMP_PASSWORD"); // À changer lors de la première connexion
+        
+        // Champs spécifiques à l'Assistante
         assistante.setNom(dto.getNom());
         assistante.setPrenom(dto.getPrenom());
         assistante.setTelephone(dto.getTelephone());

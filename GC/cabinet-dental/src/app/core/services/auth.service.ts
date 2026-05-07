@@ -2,9 +2,10 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Router } from '@angular/router';
+import { environment } from '../../../environments/environment';
 
 export interface LoginResponse {
-  token: string;
+  token?: string;
 }
 
 export interface RegisterRequest {
@@ -15,12 +16,33 @@ export interface RegisterRequest {
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private url = 'http://localhost:8080/api/auth';
+  private url = `${environment.apiUrl}/auth`;
 
   constructor(private http: HttpClient, private router: Router) {}
 
-  login(username: string, password: string): Observable<LoginResponse> {
-    return this.http.post<LoginResponse>(`${this.url}/login`, { username, password });
+  private decodeBase64Url(value: string): string {
+    const base64 = value.replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64 + '==='.slice((base64.length + 3) % 4);
+    return decodeURIComponent(
+      Array.prototype.map
+        .call(atob(padded), (c: string) => `%${(`00${c.charCodeAt(0).toString(16)}`).slice(-2)}`)
+        .join('')
+    );
+  }
+
+  private parseJwt(token: string): any | null {
+    try {
+      const parts = token.split('.');
+      if (parts.length !== 3) return null;
+      const payload = this.decodeBase64Url(parts[1]);
+      return JSON.parse(payload);
+    } catch {
+      return null;
+    }
+  }
+
+  login(username: string, password: string): Observable<string> {
+    return this.http.post(`${this.url}/login`, { username, password }, { responseType: 'text' });
   }
 
   register(data: RegisterRequest): Observable<any> {
@@ -33,6 +55,20 @@ export class AuthService {
 
   getToken(): string | null {
     return localStorage.getItem('token');
+  }
+
+  getUsername(): string | null {
+    const token = this.getToken();
+    if (!token) return null;
+    const payload = this.parseJwt(token);
+    return payload?.sub ?? null;
+  }
+
+  getRole(): string | null {
+    const token = this.getToken();
+    if (!token) return null;
+    const payload = this.parseJwt(token);
+    return payload?.role ?? null;
   }
 
   isLoggedIn(): boolean {

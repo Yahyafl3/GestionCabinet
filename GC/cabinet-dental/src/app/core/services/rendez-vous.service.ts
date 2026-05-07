@@ -1,20 +1,21 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../../environments/environment';
 
 export interface RendezVous {
   id?: number;
-  date: string;         // ✅ date pas dateHeure
-  heure: string;        // ✅ heure séparé
+  date: string;
+  heure: string;
   motif: string;
   statut: string;
   patientId: number;
-  assistanteId: number; // ✅ ajouté
+  assistanteId: number;
 }
 
 @Injectable({ providedIn: 'root' })
 export class RendezVousService {
-  private url = 'http://localhost:8080/api/rendezvous';
+  private url = `${environment.apiUrl}/rendezvous`;
 
   constructor(private http: HttpClient) {}
 

@@ -15,6 +15,7 @@ public class PatientDTO {
     private String nom;
     private String prenom;
     private String cin;
+    private String telephone;
     private String email;
     private Date dateNaissance;
     private Long dossierMedicaleId;

@@ -1,6 +1,15 @@
 <app-navbar></app-navbar>
 <div class="container mt-4">
   <h2 class="mb-4"><i class="bi bi-speedometer2 me-2"></i>Tableau de bord</h2>
+  
+  <div *ngIf="loading" class="alert alert-info">
+    Chargement des données en cours...
+  </div>
+
+  <div *ngIf="error" class="alert alert-warning">
+    {{ error }}
+  </div>
+
   <div class="row g-4">
 
     <div class="col-md-3">

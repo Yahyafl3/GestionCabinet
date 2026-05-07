@@ -26,9 +26,27 @@ private final AuthRepository authRepository;
             throw new RuntimeException("Username déjà utilisé : " + dto.getUsername());
         }
 
-        User user = new User();
+        User user;
+        String role = dto.getRole() != null ? dto.getRole().toUpperCase() : "PATIENT";
+        
+        switch (role) {
+            case "ADMIN":
+                user = new com.GestionCabinet.GC.entities.Admin();
+                break;
+            case "DENTISTE":
+                user = new com.GestionCabinet.GC.entities.Dentiste();
+                break;
+            case "ASSISTANTE":
+                user = new com.GestionCabinet.GC.entities.Assistante();
+                break;
+            case "PATIENT":
+            default:
+                user = new com.GestionCabinet.GC.entities.Patient();
+                break;
+        }
+        
         user.setUsername(dto.getUsername());
-        user.setPassword(passwordEncoder.encode(dto.getPassword())); // ✅ encodé
+        user.setPassword(passwordEncoder.encode(dto.getPassword()));
 
         return authRepository.save(user);
     }
@@ -44,7 +62,9 @@ private final AuthRepository authRepository;
             throw new RuntimeException("Mot de passe incorrect");
         }
 
-        return jwtUtils.generateToken(username);
+        String authority = user.getAuthorities().stream().findFirst().map(Object::toString).orElse("ROLE_USER");
+        String role = authority.startsWith("ROLE_") ? authority.substring("ROLE_".length()) : authority;
+        return jwtUtils.generateToken(username, role);
     }
 
     @Override

@@ -18,6 +18,6 @@ public class Prescription
     private String dosage;
     private String duree;
     @OneToOne
-    @JoinColumn(name = "consultation_id")
+    @JoinColumn(name = "consultationId")
     private Consultation consultation;
 }

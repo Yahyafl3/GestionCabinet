@@ -1,12 +1,13 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../../environments/environment';
 
 export interface Patient {
   id?: number;
   nom: string;
   prenom: string;
-  cin: string;        // ✅ cin pas adresse
+  cin: string;
   telephone: string;
   email: string;
   dateNaissance: string;
@@ -14,7 +15,7 @@ export interface Patient {
 
 @Injectable({ providedIn: 'root' })
 export class PatientService {
-  private url = 'http://localhost:8080/api/patients';
+  private url = `${environment.apiUrl}/patients`;
 
   constructor(private http: HttpClient) {}
 

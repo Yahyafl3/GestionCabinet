@@ -1,8 +1,10 @@
 package com.GestionCabinet.GC.Service.Implementation;
 
 import com.GestionCabinet.GC.Repository.FactureRepository;
+import com.GestionCabinet.GC.Repository.ConsultationRepository;
 import com.GestionCabinet.GC.Service.Traitement.FactureService;
 import com.GestionCabinet.GC.dto.FactureDTO;
+import com.GestionCabinet.GC.entities.Consultation;
 import com.GestionCabinet.GC.entities.Facture;
 import com.GestionCabinet.GC.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -16,6 +18,7 @@ import java.util.stream.Collectors;
 public class FactureServiceImpl implements FactureService {
 
     private final FactureRepository factureRepository;
+    private final ConsultationRepository consultationRepository;
 
 
 
@@ -81,6 +84,9 @@ public class FactureServiceImpl implements FactureService {
         dto.setMontant(facture.getMontant());
         dto.setDate(facture.getDate());
         dto.setStatut(facture.getStatut());
+        if (facture.getConsultation() != null) {
+            dto.setConsultationId(facture.getConsultation().getId());
+        }
         return dto;
     }
 
@@ -89,6 +95,13 @@ public class FactureServiceImpl implements FactureService {
         facture.setMontant(dto.getMontant());
         facture.setDate(dto.getDate());
         facture.setStatut(dto.getStatut());
+
+        if (dto.getConsultationId() != null) {
+            Consultation consultation = consultationRepository.findById(dto.getConsultationId())
+                    .orElseThrow(() -> new ResourceNotFoundException(
+                            "Consultation introuvable avec l'id : " + dto.getConsultationId()));
+            facture.setConsultation(consultation);
+        }
         return facture;
     }
 }

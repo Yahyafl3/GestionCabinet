@@ -12,4 +12,5 @@ public class PrescriptionDTO {
     private String medicaments;
     private String dosage;
     private String duree;
+    private Long consultationId;
 }

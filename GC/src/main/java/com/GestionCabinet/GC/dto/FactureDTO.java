@@ -13,4 +13,5 @@ public class FactureDTO {
     private float montant;
     private Date date;
     private String statut;
+    private Long consultationId;
 }

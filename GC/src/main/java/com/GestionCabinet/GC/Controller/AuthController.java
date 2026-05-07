@@ -16,6 +16,12 @@ public class AuthController {
 
     @PostMapping("/register")
     public ResponseEntity<User> register(@RequestBody UtilisateurDTO dto) {
+        System.out.println("=== REGISTER REQUEST ===");
+        System.out.println("Username: " + dto.getUsername());
+        System.out.println("Password: " + (dto.getPassword() != null ? "***" : "null"));
+        System.out.println("Role: " + dto.getRole());
+        System.out.println("========================");
+        
         return ResponseEntity.ok(authService.register(dto));
     }
 
