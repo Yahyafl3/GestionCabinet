@@ -40,41 +40,7 @@ public class RendezVousServiceImpl implements RendezVousService {
     }
 
 
-    @Override
-    public List<RendezVousDTO> getAllRendezVous() {
-        return rendezVousRepository.findAll()
-                .stream()
-                .map(this::mapToDTO)
-                .collect(Collectors.toList());
-    }
 
-    @Override
-    public RendezVousDTO updateRendezVous(Long id, RendezVousDTO dto) {
-        RendezVous rendezVous = rendezVousRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "RendezVous introuvable avec l'id : " + id));
-
-        rendezVous.setDate(dto.getDate());
-        rendezVous.setHeure(dto.getHeure());
-        rendezVous.setStatut(dto.getStatut());
-        rendezVous.setMotif(dto.getMotif());
-
-        if (dto.getPatientId() != null) {
-            Patient patient = patientRepository.findById(dto.getPatientId())
-                    .orElseThrow(() -> new ResourceNotFoundException(
-                            "Patient introuvable avec l'id : " + dto.getPatientId()));
-            rendezVous.setPatient(patient);
-        }
-
-        if (dto.getAssistanteId() != null) {
-            Assistante assistante = assistanteRepository.findById(dto.getAssistanteId())
-                    .orElseThrow(() -> new ResourceNotFoundException(
-                            "Assistante introuvable avec l'id : " + dto.getAssistanteId()));
-            rendezVous.setAssistante(assistante);
-        }
-
-        return mapToDTO(rendezVousRepository.save(rendezVous));
-    }
     @Override
     public RendezVousDTO getRendezVousById(Long id) {
         RendezVous rendezVous = rendezVousRepository.findById(id)
