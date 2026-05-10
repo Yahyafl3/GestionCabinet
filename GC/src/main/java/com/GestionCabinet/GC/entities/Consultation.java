@@ -1,10 +1,21 @@
 package com.GestionCabinet.GC.entities;
 
-import jakarta.persistence.*;
+import java.time.LocalDate;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToOne;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import java.time.LocalDate;
 
 @Entity
 @Data
@@ -23,17 +34,19 @@ public class Consultation {
 
     @OneToOne
     @JoinColumn(name = "patient_id")
+    @JsonIgnoreProperties({"consultation", "rendezVous", "scanCIN", "dossierMedicale", "password", "authorities"})
     private Patient patient;
 
     @ManyToOne
     @JoinColumn(name = "dentiste_id")
+    @JsonIgnoreProperties({"consultations", "calendrier", "password", "authorities"})
     private Dentiste dentiste;
 
-    @OneToOne
-    @JoinColumn(name = "prescription_id")
+    @JsonIgnore
+    @OneToOne(mappedBy = "consultation", cascade = CascadeType.ALL)
     private Prescription prescription;
 
-    @OneToOne
-    @JoinColumn(name = "facture_id")
+    @JsonIgnore
+    @OneToOne(mappedBy = "consultation", cascade = CascadeType.ALL)
     private Facture facture;
 }

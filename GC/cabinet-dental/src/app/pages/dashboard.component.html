@@ -1,76 +1,184 @@
 <app-navbar></app-navbar>
 <div class="container mt-4">
-  <h2 class="mb-4"><i class="bi bi-speedometer2 me-2"></i>Tableau de bord</h2>
-  
-  <div *ngIf="loading" class="alert alert-info">
-    Chargement des données en cours...
+
+  <!-- Bienvenue -->
+  <div class="alert alert-primary d-flex align-items-center mb-4">
+    <i class="bi bi-person-circle fs-4 me-2"></i>
+    <div>
+      Bienvenue <strong>{{ username }}</strong> —
+      <span class="badge bg-primary ms-1">{{ role }}</span>
+    </div>
   </div>
 
-  <div *ngIf="error" class="alert alert-warning">
-    {{ error }}
+  <h4 class="mb-4"><i class="bi bi-speedometer2 me-2"></i>Tableau de bord</h4>
+
+  <div *ngIf="loading" class="text-center py-5">
+    <div class="spinner-border text-primary"></div>
+    <p class="mt-2 text-muted">Chargement...</p>
   </div>
 
-  <div class="row g-4">
+  <div class="row g-4" *ngIf="!loading">
 
-    <div class="col-md-3">
-      <div class="card text-white bg-primary shadow">
+    <!-- Patients — ADMIN + ASSISTANTE -->
+    <div class="col-md-3" *ngIf="role === 'ADMIN' || role === 'ASSISTANTE'">
+      <div class="card text-white bg-primary shadow h-100">
         <div class="card-body d-flex justify-content-between align-items-center">
           <div>
             <h6 class="card-title">Patients</h6>
-            <h2>{{ totalPatients }}</h2>
+            <h2 class="fw-bold">{{ totalPatients }}</h2>
           </div>
-          <i class="bi bi-people fs-1"></i>
+          <i class="bi bi-people fs-1 opacity-75"></i>
         </div>
-        <div class="card-footer">
-          <a routerLink="/patients" class="text-white">Voir plus →</a>
+        <div class="card-footer bg-transparent border-0">
+          <a routerLink="/patients" class="text-white text-decoration-none small">Gérer →</a>
         </div>
       </div>
     </div>
 
-    <div class="col-md-3">
-      <div class="card text-white bg-success shadow">
+    <!-- Rendez-vous — ADMIN + ASSISTANTE -->
+    <div class="col-md-3" *ngIf="role === 'ADMIN' || role === 'ASSISTANTE'">
+      <div class="card text-white bg-success shadow h-100">
         <div class="card-body d-flex justify-content-between align-items-center">
           <div>
             <h6 class="card-title">Rendez-vous</h6>
-            <h2>{{ totalRendezVous }}</h2>
+            <h2 class="fw-bold">{{ totalRendezVous }}</h2>
           </div>
-          <i class="bi bi-calendar-check fs-1"></i>
+          <i class="bi bi-calendar-check fs-1 opacity-75"></i>
         </div>
-        <div class="card-footer">
-          <a routerLink="/rendezvous" class="text-white">Voir plus →</a>
+        <div class="card-footer bg-transparent border-0">
+          <a routerLink="/rendezvous" class="text-white text-decoration-none small">Gérer →</a>
         </div>
       </div>
     </div>
 
-    <div class="col-md-3">
-      <div class="card text-white bg-warning shadow">
+    <!-- Consultations — ADMIN + DENTISTE -->
+    <div class="col-md-3" *ngIf="role === 'ADMIN' || role === 'DENTISTE'">
+      <div class="card text-white bg-warning shadow h-100">
         <div class="card-body d-flex justify-content-between align-items-center">
           <div>
             <h6 class="card-title">Consultations</h6>
-            <h2>{{ totalConsultations }}</h2>
+            <h2 class="fw-bold">{{ totalConsultations }}</h2>
           </div>
-          <i class="bi bi-clipboard-pulse fs-1"></i>
+          <i class="bi bi-clipboard-pulse fs-1 opacity-75"></i>
         </div>
-        <div class="card-footer">
-          <a routerLink="/consultations" class="text-white">Voir plus →</a>
+        <div class="card-footer bg-transparent border-0">
+          <a routerLink="/consultations" class="text-white text-decoration-none small">Voir →</a>
         </div>
       </div>
     </div>
 
+    <!-- Prescriptions — ADMIN + DENTISTE -->
+    <div class="col-md-3" *ngIf="role === 'ADMIN' || role === 'DENTISTE'">
+      <div class="card text-white bg-info shadow h-100">
+        <div class="card-body d-flex justify-content-between align-items-center">
+          <div>
+            <h6 class="card-title">Prescriptions</h6>
+            <h2 class="fw-bold">{{ totalPrescriptions }}</h2>
+          </div>
+          <i class="bi bi-capsule fs-1 opacity-75"></i>
+        </div>
+        <div class="card-footer bg-transparent border-0">
+          <a routerLink="/prescriptions" class="text-white text-decoration-none small">Voir →</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Factures — tous -->
     <div class="col-md-3">
-      <div class="card text-white bg-danger shadow">
+      <div class="card text-white bg-danger shadow h-100">
         <div class="card-body d-flex justify-content-between align-items-center">
           <div>
             <h6 class="card-title">Factures</h6>
-            <h2>{{ totalFactures }}</h2>
+            <h2 class="fw-bold">{{ totalFactures }}</h2>
           </div>
-          <i class="bi bi-receipt fs-1"></i>
+          <i class="bi bi-receipt fs-1 opacity-75"></i>
         </div>
-        <div class="card-footer">
-          <a routerLink="/factures" class="text-white">Voir plus →</a>
+        <div class="card-footer bg-transparent border-0">
+          <a routerLink="/factures" class="text-white text-decoration-none small">Gérer →</a>
         </div>
       </div>
     </div>
 
   </div>
+
+  <!-- Accès rapide selon rôle -->
+  <div class="mt-5" *ngIf="!loading">
+    <h5 class="mb-3"><i class="bi bi-lightning me-2"></i>Accès rapide</h5>
+    <div class="row g-3">
+
+      <!-- ADMIN -->
+      <ng-container *ngIf="role === 'ADMIN'">
+        <div class="col-md-3">
+          <a routerLink="/admin" class="btn btn-outline-dark w-100 py-3">
+            <i class="bi bi-shield-lock fs-4 d-block mb-1"></i>Gérer Utilisateurs
+          </a>
+        </div>
+        <div class="col-md-3">
+          <a routerLink="/patients" class="btn btn-outline-primary w-100 py-3">
+            <i class="bi bi-people fs-4 d-block mb-1"></i>Voir Patients
+          </a>
+        </div>
+        <div class="col-md-3">
+          <a routerLink="/consultations" class="btn btn-outline-warning w-100 py-3">
+            <i class="bi bi-clipboard-pulse fs-4 d-block mb-1"></i>Consultations
+          </a>
+        </div>
+        <div class="col-md-3">
+          <a routerLink="/factures" class="btn btn-outline-danger w-100 py-3">
+            <i class="bi bi-receipt fs-4 d-block mb-1"></i>Factures
+          </a>
+        </div>
+      </ng-container>
+
+      <!-- ASSISTANTE -->
+      <ng-container *ngIf="role === 'ASSISTANTE'">
+        <div class="col-md-3">
+          <a routerLink="/patients" class="btn btn-outline-primary w-100 py-3">
+            <i class="bi bi-person-plus fs-4 d-block mb-1"></i>Nouveau Patient
+          </a>
+        </div>
+        <div class="col-md-3">
+          <a routerLink="/rendezvous" class="btn btn-outline-success w-100 py-3">
+            <i class="bi bi-calendar-plus fs-4 d-block mb-1"></i>Nouveau RDV
+          </a>
+        </div>
+        <div class="col-md-3">
+          <a routerLink="/factures" class="btn btn-outline-danger w-100 py-3">
+            <i class="bi bi-receipt fs-4 d-block mb-1"></i>Factures
+          </a>
+        </div>
+        <div class="col-md-3">
+          <a routerLink="/calendrier" class="btn btn-outline-secondary w-100 py-3">
+            <i class="bi bi-calendar3 fs-4 d-block mb-1"></i>Mon Calendrier
+          </a>
+        </div>
+      </ng-container>
+
+      <!-- DENTISTE -->
+      <ng-container *ngIf="role === 'DENTISTE'">
+        <div class="col-md-3">
+          <a routerLink="/consultations" class="btn btn-outline-warning w-100 py-3">
+            <i class="bi bi-clipboard-plus fs-4 d-block mb-1"></i>Nouvelle Consultation
+          </a>
+        </div>
+        <div class="col-md-3">
+          <a routerLink="/prescriptions" class="btn btn-outline-info w-100 py-3">
+            <i class="bi bi-capsule fs-4 d-block mb-1"></i>Nouvelle Prescription
+          </a>
+        </div>
+        <div class="col-md-3">
+          <a routerLink="/factures" class="btn btn-outline-danger w-100 py-3">
+            <i class="bi bi-receipt fs-4 d-block mb-1"></i>Générer Facture
+          </a>
+        </div>
+        <div class="col-md-3">
+          <a routerLink="/calendrier" class="btn btn-outline-secondary w-100 py-3">
+            <i class="bi bi-calendar3 fs-4 d-block mb-1"></i>Mon Calendrier
+          </a>
+        </div>
+      </ng-container>
+
+    </div>
+  </div>
+
 </div>

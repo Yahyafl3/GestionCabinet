@@ -19,13 +19,16 @@ export class LoginComponent {
 
   login() {
     this.authService.login(this.username, this.password).subscribe({
-      next: (res: string) => {
-        // Le backend retourne directement le token en string
-        const token = res;
+      next: (token: string) => {
         if (token) {
           this.authService.saveToken(token);
           const role = this.authService.getRole();
-          this.router.navigate([role === 'PATIENT' ? '/rendezvous' : '/dashboard']);
+          // Redirection selon le rôle
+          if (role === 'ADMIN' || role === 'DENTISTE' || role === 'ASSISTANTE') {
+            this.router.navigate(['/dashboard']);
+          } else {
+            this.router.navigate(['/login']);
+          }
         } else {
           this.error = 'Token introuvable dans la réponse';
         }

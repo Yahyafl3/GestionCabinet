@@ -1,5 +1,6 @@
 <app-navbar></app-navbar>
 <div class="container mt-4">
+
   <div class="d-flex justify-content-between align-items-center mb-3">
     <h2><i class="bi bi-people me-2"></i>Gestion des Patients</h2>
     <button class="btn btn-primary" (click)="openAdd()">
@@ -7,28 +8,29 @@
     </button>
   </div>
 
+  <!-- Formulaire Ajout / Modification -->
   <div *ngIf="showForm" class="card shadow mb-4 p-3">
     <h5>{{ isEdit ? 'Modifier' : 'Ajouter' }} un Patient</h5>
     <div class="row g-3">
       <div class="col-md-4">
         <label class="form-label">Nom</label>
-        <input class="form-control" [(ngModel)]="form.nom"/>
+        <input class="form-control" [(ngModel)]="form.nom" placeholder="Nom"/>
       </div>
       <div class="col-md-4">
         <label class="form-label">Prénom</label>
-        <input class="form-control" [(ngModel)]="form.prenom"/>
+        <input class="form-control" [(ngModel)]="form.prenom" placeholder="Prénom"/>
       </div>
       <div class="col-md-4">
         <label class="form-label">CIN</label>
-        <input class="form-control" [(ngModel)]="form.cin"/>
+        <input class="form-control" [(ngModel)]="form.cin" placeholder="Ex: AB123456"/>
       </div>
       <div class="col-md-4">
         <label class="form-label">Téléphone</label>
-        <input class="form-control" [(ngModel)]="form.telephone"/>
+        <input class="form-control" [(ngModel)]="form.telephone" placeholder="0612345678"/>
       </div>
       <div class="col-md-4">
         <label class="form-label">Email</label>
-        <input class="form-control" [(ngModel)]="form.email"/>
+        <input type="email" class="form-control" [(ngModel)]="form.email" placeholder="email@exemple.com"/>
       </div>
       <div class="col-md-4">
         <label class="form-label">Date de naissance</label>
@@ -43,37 +45,94 @@
     </div>
   </div>
 
+  <!-- Formulaire Scan CIN (OCR) -->
+  <div *ngIf="showScanForm" class="card shadow mb-4 p-3 border-warning">
+    <h5 class="text-warning">
+      <i class="bi bi-camera me-2"></i>Scanner la CIN — Patient #{{ selectedPatientId }}
+    </h5>
+    <p class="text-muted small">Uploadez une image de la CIN. Le système extraira automatiquement le texte.</p>
+
+    <div class="mb-3">
+      <label class="form-label">Image de la CIN</label>
+      <input type="file" class="form-control" accept="image/*" (change)="onFileSelected($event)"/>
+    </div>
+
+    <div *ngIf="scanError" class="alert alert-danger">{{ scanError }}</div>
+
+    <div class="mt-2">
+      <button class="btn btn-warning me-2" (click)="scanCIN()" [disabled]="scanLoading || !selectedFile">
+        <span *ngIf="scanLoading" class="spinner-border spinner-border-sm me-1"></span>
+        <i *ngIf="!scanLoading" class="bi bi-search me-1"></i>
+        {{ scanLoading ? 'Scan en cours...' : 'Lancer le Scan OCR' }}
+      </button>
+      <button class="btn btn-secondary" (click)="closeScan()">Fermer</button>
+    </div>
+
+    <!-- Résultat OCR -->
+    <div *ngIf="scanResult" class="mt-3 p-3 bg-light rounded border">
+      <h6 class="text-success"><i class="bi bi-check-circle me-1"></i>Scan réussi !</h6>
+      <div class="row g-2 mt-1">
+        <div class="col-md-4">
+          <strong>Fichier :</strong> {{ scanResult.image }}
+        </div>
+        <div class="col-md-4" *ngIf="scanResult.patientNom">
+          <strong>Nom :</strong> {{ scanResult.patientNom }}
+        </div>
+        <div class="col-md-4" *ngIf="scanResult.patientPrenom">
+          <strong>Prénom :</strong> {{ scanResult.patientPrenom }}
+        </div>
+        <div class="col-md-4" *ngIf="scanResult.patientCin">
+          <strong>CIN :</strong> {{ scanResult.patientCin }}
+        </div>
+      </div>
+      <div class="mt-2">
+        <strong>Texte extrait par OCR :</strong>
+        <pre class="mt-1 p-2 bg-white border rounded" style="white-space: pre-wrap; font-size: 0.85rem; max-height: 200px; overflow-y: auto;">{{ scanResult.texteExtrait }}</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tableau des patients -->
   <div class="card shadow">
     <table class="table table-hover mb-0">
       <thead class="table-primary">
-      <tr>
-        <th>#</th>
-        <th>Nom</th>
-        <th>Prénom</th>
-        <th>CIN</th>
-        <th>Téléphone</th>
-        <th>Email</th>
-        <th>Actions</th>
-      </tr>
+        <tr>
+          <th>#</th>
+          <th>Nom</th>
+          <th>Prénom</th>
+          <th>CIN</th>
+          <th>Téléphone</th>
+          <th>Email</th>
+          <th>Actions</th>
+        </tr>
       </thead>
       <tbody>
-      <tr *ngFor="let p of patients">
-        <td>{{ p.id }}</td>
-        <td>{{ p.nom }}</td>
-        <td>{{ p.prenom }}</td>
-        <td>{{ p.cin }}</td>
-        <td>{{ p.telephone }}</td>
-        <td>{{ p.email }}</td>
-        <td>
-          <button class="btn btn-sm btn-warning me-1" (click)="openEdit(p)">
-            <i class="bi bi-pencil"></i>
-          </button>
-          <button class="btn btn-sm btn-danger" (click)="delete(p.id!)">
-            <i class="bi bi-trash"></i>
-          </button>
-        </td>
-      </tr>
+        <tr *ngFor="let p of patients">
+          <td>{{ p.id }}</td>
+          <td>{{ p.nom }}</td>
+          <td>{{ p.prenom }}</td>
+          <td>{{ p.cin }}</td>
+          <td>{{ p.telephone }}</td>
+          <td>{{ p.email }}</td>
+          <td>
+            <button class="btn btn-sm btn-warning me-1" (click)="openEdit(p)" title="Modifier">
+              <i class="bi bi-pencil"></i>
+            </button>
+            <button class="btn btn-sm btn-info me-1 text-white" (click)="openScan(p.id!)" title="Scanner CIN">
+              <i class="bi bi-camera"></i>
+            </button>
+            <button class="btn btn-sm btn-danger" (click)="delete(p.id!)" title="Supprimer">
+              <i class="bi bi-trash"></i>
+            </button>
+          </td>
+        </tr>
+        <tr *ngIf="patients.length === 0">
+          <td colspan="7" class="text-center text-muted py-4">
+            <i class="bi bi-inbox fs-3 d-block mb-2"></i>Aucun patient trouvé
+          </td>
+        </tr>
       </tbody>
     </table>
   </div>
+
 </div>

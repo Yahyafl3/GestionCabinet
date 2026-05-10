@@ -1,43 +1,83 @@
-<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
   <div class="container-fluid">
-    <a class="navbar-brand" routerLink="/dashboard">
-      <i class="bi bi-hospital me-2"></i>Cabinet Dentaire
+    <a class="navbar-brand fw-bold" routerLink="/dashboard">
+      <i class="bi bi-hospital-fill me-2"></i>Cabinet Dentaire
     </a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
-            data-bs-target="#navbarNav">
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
       <span class="navbar-toggler-icon"></span>
     </button>
+
     <div class="collapse navbar-collapse" id="navbarNav">
       <ul class="navbar-nav me-auto">
+
+        <!-- Dashboard -->
         <li class="nav-item">
-          <a class="nav-link" routerLink="/dashboard">
+          <a class="nav-link" routerLink="/dashboard" routerLinkActive="active">
             <i class="bi bi-speedometer2 me-1"></i>Dashboard
           </a>
         </li>
-        <li class="nav-item">
-          <a class="nav-link" routerLink="/patients">
+
+        <!-- Admin : Gestion utilisateurs -->
+        <li class="nav-item" *ngIf="role === 'ADMIN'">
+          <a class="nav-link" routerLink="/admin" routerLinkActive="active">
+            <i class="bi bi-shield-lock me-1"></i>Utilisateurs
+          </a>
+        </li>
+
+        <!-- Patients : ADMIN, ASSISTANTE -->
+        <li class="nav-item" *ngIf="role === 'ADMIN' || role === 'ASSISTANTE'">
+          <a class="nav-link" routerLink="/patients" routerLinkActive="active">
             <i class="bi bi-people me-1"></i>Patients
           </a>
         </li>
-        <li class="nav-item">
-          <a class="nav-link" routerLink="/rendezvous">
-            <i class="bi bi-calendar me-1"></i>Rendez-vous
+
+        <!-- Rendez-vous : ADMIN, ASSISTANTE -->
+        <li class="nav-item" *ngIf="role === 'ADMIN' || role === 'ASSISTANTE'">
+          <a class="nav-link" routerLink="/rendezvous" routerLinkActive="active">
+            <i class="bi bi-calendar-check me-1"></i>Rendez-vous
           </a>
         </li>
-        <li class="nav-item">
-          <a class="nav-link" routerLink="/consultations">
-            <i class="bi bi-clipboard me-1"></i>Consultations
+
+        <!-- Consultations : ADMIN, DENTISTE -->
+        <li class="nav-item" *ngIf="role === 'ADMIN' || role === 'DENTISTE'">
+          <a class="nav-link" routerLink="/consultations" routerLinkActive="active">
+            <i class="bi bi-clipboard-pulse me-1"></i>Consultations
           </a>
         </li>
+
+        <!-- Prescriptions : ADMIN, DENTISTE -->
+        <li class="nav-item" *ngIf="role === 'ADMIN' || role === 'DENTISTE'">
+          <a class="nav-link" routerLink="/prescriptions" routerLinkActive="active">
+            <i class="bi bi-capsule me-1"></i>Prescriptions
+          </a>
+        </li>
+
+        <!-- Factures : tous -->
         <li class="nav-item">
-          <a class="nav-link" routerLink="/factures">
+          <a class="nav-link" routerLink="/factures" routerLinkActive="active">
             <i class="bi bi-receipt me-1"></i>Factures
           </a>
         </li>
+
+        <!-- Calendrier : tous -->
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/calendrier" routerLinkActive="active">
+            <i class="bi bi-calendar3 me-1"></i>Calendrier
+          </a>
+        </li>
+
       </ul>
-      <button class="btn btn-outline-light" (click)="logout()">
-        <i class="bi bi-box-arrow-right me-1"></i>Déconnexion
-      </button>
+
+      <!-- Utilisateur connecté + Déconnexion -->
+      <div class="d-flex align-items-center gap-2">
+        <span class="badge bg-light text-primary">
+          <i class="bi bi-person-circle me-1"></i>{{ username }}
+          <span class="ms-1 badge bg-primary">{{ role }}</span>
+        </span>
+        <button class="btn btn-outline-light btn-sm" (click)="logout()">
+          <i class="bi bi-box-arrow-right me-1"></i>Déconnexion
+        </button>
+      </div>
     </div>
   </div>
 </nav>

@@ -14,7 +14,7 @@ export class RendezVousComponent implements OnInit {
   rendezVousList: RendezVous[] = [];
   showForm = false;
   isEdit = false;
-  statuts = ['PLANIFIE', 'ANNULE', 'TERMINE'];
+  statuts = ['EN_ATTENTE', 'PLANIFIE', 'CONFIRME', 'ANNULE', 'TERMINE'];
   form: RendezVous = {
     date: '',
     heure: '',
@@ -45,12 +45,21 @@ export class RendezVousComponent implements OnInit {
   }
 
   save() {
+    // S'assurer que l'heure a les secondes (HH:mm:ss)
+    const heure = this.form.heure.length === 5 ? this.form.heure + ':00' : this.form.heure;
+    const payload = {
+      ...this.form,
+      heure,
+      patientId: Number(this.form.patientId),
+      assistanteId: Number(this.form.assistanteId)
+    };
+
     if (this.isEdit && this.form.id) {
-      this.rendezVousService.update(this.form.id, this.form).subscribe(() => {
+      this.rendezVousService.update(this.form.id, payload).subscribe(() => {
         this.load(); this.showForm = false;
       });
     } else {
-      this.rendezVousService.create(this.form).subscribe(() => {
+      this.rendezVousService.create(payload).subscribe(() => {
         this.load(); this.showForm = false;
       });
     }

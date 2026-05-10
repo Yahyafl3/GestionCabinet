@@ -1,5 +1,10 @@
 package com.GestionCabinet.GC.Service.Implementation;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
+import org.springframework.stereotype.Service;
+
 import com.GestionCabinet.GC.Repository.AssistanteRepository;
 import com.GestionCabinet.GC.Repository.CalendrierRepository;
 import com.GestionCabinet.GC.Repository.DentisteRrepository;
@@ -8,11 +13,9 @@ import com.GestionCabinet.GC.dto.CalendrierDTO;
 import com.GestionCabinet.GC.entities.Assistante;
 import com.GestionCabinet.GC.entities.Calendrier;
 import com.GestionCabinet.GC.entities.Dentiste;
+
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 @Transactional
@@ -31,19 +34,25 @@ public class CalendrierServiceImpl implements CalendrierService {
         calendrier.setHeureFin(dto.getHeureFin());
         calendrier.setType(dto.getType());
 
+        // Sauvegarder d'abord le calendrier
+        Calendrier saved = calendrierRepository.save(calendrier);
+
+        // Assigner le calendrier côté propriétaire
         if (dto.getDentisteId() != null) {
             Dentiste dentiste = dentisteRepository.findById(dto.getDentisteId())
                     .orElseThrow(() -> new RuntimeException("Dentiste non trouvé : " + dto.getDentisteId()));
-            calendrier.setDentiste(dentiste);
+            dentiste.setCalendrier(saved);
+            dentisteRepository.save(dentiste);
         }
 
         if (dto.getAssistanteId() != null) {
             Assistante assistante = assistanteRepository.findById(dto.getAssistanteId())
                     .orElseThrow(() -> new RuntimeException("Assistante non trouvée : " + dto.getAssistanteId()));
-            calendrier.setAssistante(assistante);
+            assistante.setCalendrier(saved);
+            assistanteRepository.save(assistante);
         }
 
-        return toDTO(calendrierRepository.save(calendrier));
+        return toDTO(saved);
     }
 
     @Override

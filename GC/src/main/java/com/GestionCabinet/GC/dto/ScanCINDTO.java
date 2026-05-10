@@ -1,8 +1,8 @@
 package com.GestionCabinet.GC.dto;
 
+import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.AllArgsConstructor;
 
 @Data
 @NoArgsConstructor
@@ -10,6 +10,9 @@ import lombok.AllArgsConstructor;
 public class ScanCINDTO {
     private Long id;
     private String image;
-    private String text_Extrait;
+    private String texteExtrait;
     private Long patientId;
+    private String patientNom;
+    private String patientPrenom;
+    private String patientCin;
 }
