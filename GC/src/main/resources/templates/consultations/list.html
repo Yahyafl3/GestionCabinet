@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::section})}">
+<head><title>Consultations</title></head>
+<body>
+<section>
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="page-title mb-0"><i class="bi bi-clipboard-pulse me-2"></i>Gestion des Consultations</h4>
+    <button class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#modalCons" onclick="resetCons()">
+      <i class="bi bi-plus-circle me-1"></i>Nouvelle Consultation
+    </button>
+  </div>
+
+  <div class="card">
+    <div class="card-body p-0">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr><th>#</th><th>Date</th><th>Diagnostic</th><th>Traitement</th><th>Notes</th><th>Patient</th><th>Dentiste</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          <tr th:each="c : ${consultations}">
+            <td th:text="${c.id}"></td>
+            <td th:text="${c.date}"></td>
+            <td th:text="${c.diagnostic}"></td>
+            <td th:text="${c.traitment}"></td>
+            <td th:text="${c.notes}"></td>
+            <td th:text="${c.patientId}"></td>
+            <td th:text="${c.dentisteId}"></td>
+            <td>
+              <button class="btn btn-sm btn-warning me-1"
+                      th:data-id="${c.id}" th:data-date="${c.date}" th:data-diag="${c.diagnostic}" th:data-trait="${c.traitment}" th:data-notes="${c.notes}" th:data-pid="${c.patientId}" th:data-did="${c.dentisteId}"
+                      onclick="editCons(this.getAttribute('data-id'), this.getAttribute('data-date'), this.getAttribute('data-diag'), this.getAttribute('data-trait'), this.getAttribute('data-notes'), this.getAttribute('data-pid'), this.getAttribute('data-did'))">
+                <i class="bi bi-pencil"></i>
+              </button>
+              <a th:href="@{/consultations/delete/{id}(id=${c.id})}" class="btn btn-sm btn-danger"
+                 onclick="return confirm('Supprimer cette consultation ?')">
+                <i class="bi bi-trash"></i>
+              </a>
+            </td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(consultations)}">
+            <td colspan="8" class="text-center text-muted py-4">Aucune consultation</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="modal fade" id="modalCons" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header bg-warning">
+          <h5 class="modal-title" id="consTitle">Nouvelle Consultation</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form th:action="@{/consultations/save}" method="post" th:object="${dto}">
+          <div class="modal-body">
+            <input type="hidden" th:field="*{id}" id="consId"/>
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label class="form-label">Date *</label>
+                <input type="date" th:field="*{date}" id="consDate" class="form-control" required/>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Patient *</label>
+                <select th:field="*{patientId}" id="consPatient" class="form-select" required>
+                  <option value="">-- Sélectionner --</option>
+                  <option th:each="p : ${patients}" th:value="${p.id}"
+                          th:text="${p.nom + ' ' + p.prenom}"></option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Dentiste *</label>
+                <select th:field="*{dentisteId}" id="consDentiste" class="form-select" required>
+                  <option value="">-- Sélectionner --</option>
+                  <option th:each="d : ${dentistes}" th:value="${d.id}"
+                          th:text="${d.nom + ' ' + d.prenom}"></option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Diagnostic</label>
+                <textarea th:field="*{diagnostic}" id="consDiag" class="form-control" rows="2"></textarea>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Traitement</label>
+                <textarea th:field="*{traitment}" id="consTrait" class="form-control" rows="2"></textarea>
+              </div>
+              <div class="col-md-12">
+                <label class="form-label">Notes</label>
+                <textarea th:field="*{notes}" id="consNotes" class="form-control" rows="2"></textarea>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+            <button type="submit" class="btn btn-warning"><i class="bi bi-check-circle me-1"></i>Enregistrer</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function resetCons() {
+      ['consId','consDate','consDiag','consTrait','consNotes'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('consPatient').value = '';
+      document.getElementById('consDentiste').value = '';
+      document.getElementById('consTitle').textContent = 'Nouvelle Consultation';
+    }
+    function editCons(id, date, diag, trait, notes, patientId, dentisteId) {
+      document.getElementById('consId').value = id;
+      document.getElementById('consDate').value = date;
+      document.getElementById('consDiag').value = diag;
+      document.getElementById('consTrait').value = trait;
+      document.getElementById('consNotes').value = notes;
+      document.getElementById('consPatient').value = patientId;
+      document.getElementById('consDentiste').value = dentisteId;
+      document.getElementById('consTitle').textContent = 'Modifier Consultation';
+      new bootstrap.Modal(document.getElementById('modalCons')).show();
+    }
+  </script>
+</section>
+</body>
+</html>

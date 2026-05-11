@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::section})}">
+<head><title>Scan CIN</title></head>
+<body>
+<section>
+  <div class="d-flex align-items-center mb-4">
+    <a th:href="@{/patients}" class="btn btn-outline-secondary me-3">
+      <i class="bi bi-arrow-left"></i>
+    </a>
+    <h4 class="page-title mb-0">
+      <i class="bi bi-camera me-2"></i>Scanner CIN —
+      <span th:text="${patient.nom + ' ' + patient.prenom}"></span>
+    </h4>
+  </div>
+
+  <div class="row g-4">
+    <!-- Formulaire upload -->
+    <div class="col-md-6">
+      <div class="card p-4">
+        <h5 class="mb-3"><i class="bi bi-upload me-2"></i>Uploader l'image CIN</h5>
+        <p class="text-muted small">Formats acceptés : JPG, PNG, BMP, TIFF</p>
+        <form th:action="@{/patients/scan/{id}/upload(id=${patient.id})}" method="post" enctype="multipart/form-data">
+          <div class="mb-3">
+            <label class="form-label">Image de la CIN</label>
+            <input type="file" name="file" class="form-control" accept="image/*" required/>
+          </div>
+          <button type="submit" class="btn btn-warning w-100">
+            <i class="bi bi-search me-1"></i>Lancer le Scan OCR
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Résultat scan -->
+    <div class="col-md-6" th:if="${scan != null}">
+      <div class="card p-4 border-success">
+        <h5 class="text-success mb-3"><i class="bi bi-check-circle me-2"></i>Résultat du Scan</h5>
+        <table class="table table-sm">
+          <tr>
+            <th>Fichier</th>
+            <td th:text="${scan.image}"></td>
+          </tr>
+          <tr th:if="${scan.patientNom != null}">
+            <th>Nom</th>
+            <td th:text="${scan.patientNom}"></td>
+          </tr>
+          <tr th:if="${scan.patientPrenom != null}">
+            <th>Prénom</th>
+            <td th:text="${scan.patientPrenom}"></td>
+          </tr>
+          <tr th:if="${scan.patientCin != null}">
+            <th>CIN</th>
+            <td><span class="badge bg-secondary" th:text="${scan.patientCin}"></span></td>
+          </tr>
+        </table>
+        <div class="mt-2">
+          <strong>Texte extrait :</strong>
+          <pre class="mt-2 p-3 bg-light border rounded" style="white-space:pre-wrap;font-size:.85rem;max-height:200px;overflow-y:auto"
+               th:text="${scan.texteExtrait}"></pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6" th:if="${scan == null}">
+      <div class="card p-4 text-center text-muted">
+        <i class="bi bi-camera-slash fs-1 mb-2"></i>
+        <p>Aucun scan disponible pour ce patient.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</body>
+</html>

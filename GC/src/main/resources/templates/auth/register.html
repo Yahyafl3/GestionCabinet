@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Inscription — Cabinet Dentaire</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet"/>
+</head>
+<body class="bg-light d-flex align-items-center justify-content-center min-vh-100">
+<div class="card shadow p-4" style="width:420px">
+  <div class="text-center mb-4">
+    <i class="bi bi-person-plus fs-1 text-success"></i>
+    <h3 class="mt-2 fw-bold">Créer un compte</h3>
+    <p class="text-muted small">Réservé aux membres du cabinet</p>
+  </div>
+
+  <div th:if="${error}" class="alert alert-danger">
+    <i class="bi bi-exclamation-triangle me-1"></i><span th:text="${error}"></span>
+  </div>
+  <div th:if="${success}" class="alert alert-success">
+    <i class="bi bi-check-circle me-1"></i><span th:text="${success}"></span>
+  </div>
+
+  <form th:action="@{/register}" method="post" th:object="${dto}">
+    <div class="mb-3">
+      <label class="form-label fw-semibold">Nom d'utilisateur</label>
+      <input type="text" th:field="*{username}" class="form-control" placeholder="Ex: sara.bennani" required/>
+    </div>
+    <div class="mb-3">
+      <label class="form-label fw-semibold">Mot de passe</label>
+      <input type="password" th:field="*{password}" class="form-control" placeholder="Minimum 6 caractères" required/>
+    </div>
+    <div class="mb-4">
+      <label class="form-label fw-semibold">Rôle</label>
+      <select th:field="*{role}" class="form-select">
+        <option value="ADMIN">👑 Admin</option>
+        <option value="DENTISTE">🦷 Dentiste</option>
+        <option value="ASSISTANTE">👩‍💼 Assistante</option>
+      </select>
+      <div class="form-text text-muted">Les patients sont gérés par l'assistante.</div>
+    </div>
+    <button type="submit" class="btn btn-success w-100">
+      <i class="bi bi-person-check me-1"></i>Créer le compte
+    </button>
+  </form>
+  <p class="text-center mt-3 mb-0">
+    Déjà un compte ? <a th:href="@{/login}">Se connecter</a>
+  </p>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

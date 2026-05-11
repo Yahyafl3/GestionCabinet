@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::section})}">
+<head><title>Dashboard</title></head>
+<body>
+<section>
+  <h4 class="page-title"><i class="bi bi-speedometer2 me-2"></i>Tableau de bord</h4>
+
+  <div class="row g-4 mb-4">
+    <div class="col-md-3" sec:authorize="hasAnyRole('ADMIN','ASSISTANTE')">
+      <div class="card stat-card bg-primary p-3">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <div class="small opacity-75">Patients</div>
+            <div class="fs-2 fw-bold" th:text="${totalPatients}">0</div>
+          </div>
+          <i class="bi bi-people fs-1 opacity-50"></i>
+        </div>
+        <a th:href="@{/patients}" class="text-white text-decoration-none small mt-2 d-block">Gérer →</a>
+      </div>
+    </div>
+    <div class="col-md-3" sec:authorize="hasAnyRole('ADMIN','ASSISTANTE')">
+      <div class="card stat-card bg-success p-3">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <div class="small opacity-75">Rendez-vous</div>
+            <div class="fs-2 fw-bold" th:text="${totalRdv}">0</div>
+          </div>
+          <i class="bi bi-calendar-check fs-1 opacity-50"></i>
+        </div>
+        <a th:href="@{/rendezvous}" class="text-white text-decoration-none small mt-2 d-block">Gérer →</a>
+      </div>
+    </div>
+    <div class="col-md-3" sec:authorize="hasAnyRole('ADMIN','DENTISTE')">
+      <div class="card stat-card bg-warning p-3">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <div class="small opacity-75">Consultations</div>
+            <div class="fs-2 fw-bold" th:text="${totalConsultations}">0</div>
+          </div>
+          <i class="bi bi-clipboard-pulse fs-1 opacity-50"></i>
+        </div>
+        <a th:href="@{/consultations}" class="text-white text-decoration-none small mt-2 d-block">Voir →</a>
+      </div>
+    </div>
+    <div class="col-md-3" sec:authorize="hasAnyRole('ADMIN','DENTISTE')">
+      <div class="card stat-card bg-info p-3">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <div class="small opacity-75">Prescriptions</div>
+            <div class="fs-2 fw-bold" th:text="${totalPrescriptions}">0</div>
+          </div>
+          <i class="bi bi-capsule fs-1 opacity-50"></i>
+        </div>
+        <a th:href="@{/prescriptions}" class="text-white text-decoration-none small mt-2 d-block">Voir →</a>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card stat-card bg-danger p-3">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <div class="small opacity-75">Factures</div>
+            <div class="fs-2 fw-bold" th:text="${totalFactures}">0</div>
+          </div>
+          <i class="bi bi-receipt fs-1 opacity-50"></i>
+        </div>
+        <a th:href="@{/factures}" class="text-white text-decoration-none small mt-2 d-block">Gérer →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Accès rapide -->
+  <h5 class="mb-3"><i class="bi bi-lightning me-2"></i>Accès rapide</h5>
+  <div class="row g-3">
+    <div class="col-md-3" sec:authorize="hasAnyRole('ADMIN','ASSISTANTE')">
+      <a th:href="@{/patients}" class="btn btn-outline-primary w-100 py-3">
+        <i class="bi bi-person-plus fs-4 d-block mb-1"></i>Nouveau Patient
+      </a>
+    </div>
+    <div class="col-md-3" sec:authorize="hasAnyRole('ADMIN','ASSISTANTE')">
+      <a th:href="@{/rendezvous}" class="btn btn-outline-success w-100 py-3">
+        <i class="bi bi-calendar-plus fs-4 d-block mb-1"></i>Nouveau RDV
+      </a>
+    </div>
+    <div class="col-md-3" sec:authorize="hasAnyRole('ADMIN','DENTISTE')">
+      <a th:href="@{/consultations}" class="btn btn-outline-warning w-100 py-3">
+        <i class="bi bi-clipboard-plus fs-4 d-block mb-1"></i>Nouvelle Consultation
+      </a>
+    </div>
+    <div class="col-md-3" sec:authorize="hasAnyRole('ADMIN','DENTISTE')">
+      <a th:href="@{/prescriptions}" class="btn btn-outline-info w-100 py-3">
+        <i class="bi bi-capsule fs-4 d-block mb-1"></i>Nouvelle Prescription
+      </a>
+    </div>
+    <div class="col-md-3">
+      <a th:href="@{/factures}" class="btn btn-outline-danger w-100 py-3">
+        <i class="bi bi-receipt fs-4 d-block mb-1"></i>Nouvelle Facture
+      </a>
+    </div>
+    <div class="col-md-3" sec:authorize="hasRole('ADMIN')">
+      <a th:href="@{/admin}" class="btn btn-outline-dark w-100 py-3">
+        <i class="bi bi-shield-lock fs-4 d-block mb-1"></i>Gérer Utilisateurs
+      </a>
+    </div>
+  </div>
+</section>
+</body>
+</html>

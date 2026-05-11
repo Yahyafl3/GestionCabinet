@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::section})}">
+<head><title>Prescriptions</title></head>
+<body>
+<section>
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="page-title mb-0"><i class="bi bi-capsule me-2"></i>Prescriptions</h4>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalPres" onclick="resetPres()">
+      <i class="bi bi-plus-circle me-1"></i>Nouvelle Prescription
+    </button>
+  </div>
+
+  <div class="card">
+    <div class="card-body p-0">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr><th>#</th><th>Consultation</th><th>Médicaments</th><th>Dosage</th><th>Durée</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          <tr th:each="p : ${prescriptions}">
+            <td th:text="${p.id}"></td>
+            <td><span class="badge bg-secondary" th:text="'Cons. #' + ${p.consultationId}"></span></td>
+            <td th:text="${p.medicaments}"></td>
+            <td th:text="${p.dosage}"></td>
+            <td th:text="${p.duree}"></td>
+            <td>
+              <button class="btn btn-sm btn-warning me-1"
+                      th:data-id="${p.id}" th:data-med="${p.medicaments}" th:data-dos="${p.dosage}" th:data-dur="${p.duree}" th:data-cid="${p.consultationId}"
+                      onclick="editPres(this.getAttribute('data-id'), this.getAttribute('data-med'), this.getAttribute('data-dos'), this.getAttribute('data-dur'), this.getAttribute('data-cid'))">
+                <i class="bi bi-pencil"></i>
+              </button>
+              <a th:href="@{/prescriptions/delete/{id}(id=${p.id})}" class="btn btn-sm btn-danger"
+                 onclick="return confirm('Supprimer ?')">
+                <i class="bi bi-trash"></i>
+              </a>
+            </td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(prescriptions)}">
+            <td colspan="6" class="text-center text-muted py-4">Aucune prescription</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="modal fade" id="modalPres" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header bg-primary text-white">
+          <h5 class="modal-title" id="presTitle">Nouvelle Prescription</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <form th:action="@{/prescriptions/save}" method="post" th:object="${dto}">
+          <div class="modal-body">
+            <input type="hidden" th:field="*{id}" id="presId"/>
+            <div class="mb-3">
+              <label class="form-label">Consultation *</label>
+              <select th:field="*{consultationId}" id="presCons" class="form-select" required>
+                <option value="">-- Sélectionner --</option>
+                <option th:each="c : ${consultations}" th:value="${c.id}"
+                        th:text="'#' + ${c.id} + ' — ' + ${c.diagnostic}"></option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Médicaments *</label>
+              <input type="text" th:field="*{medicaments}" id="presMed" class="form-control"
+                     placeholder="Ex: Ibuprofène 400mg" required/>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Dosage</label>
+              <input type="text" th:field="*{dosage}" id="presDos" class="form-control" placeholder="Ex: 3x/jour"/>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Durée</label>
+              <input type="text" th:field="*{duree}" id="presDur" class="form-control" placeholder="Ex: 5 jours"/>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-1"></i>Enregistrer</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function resetPres() {
+      ['presId','presMed','presDos','presDur'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('presCons').value = '';
+      document.getElementById('presTitle').textContent = 'Nouvelle Prescription';
+    }
+    function editPres(id, med, dos, dur, consId) {
+      document.getElementById('presId').value = id;
+      document.getElementById('presMed').value = med;
+      document.getElementById('presDos').value = dos;
+      document.getElementById('presDur').value = dur;
+      document.getElementById('presCons').value = consId;
+      document.getElementById('presTitle').textContent = 'Modifier Prescription';
+      new bootstrap.Modal(document.getElementById('modalPres')).show();
+    }
+  </script>
+</section>
+</body>
+</html>

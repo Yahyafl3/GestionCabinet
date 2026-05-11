@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::section})}">
+<head><title>Administration</title></head>
+<body>
+<section>
+  <h4 class="page-title"><i class="bi bi-shield-lock me-2"></i>Administration — Utilisateurs</h4>
+
+  <!-- Onglets -->
+  <ul class="nav nav-tabs mb-4" id="adminTabs">
+    <li class="nav-item">
+      <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabDentistes">
+        <i class="bi bi-person-badge me-1"></i>Dentistes (<span th:text="${#lists.size(dentistes)}">0</span>)
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabAssistantes">
+        <i class="bi bi-person-workspace me-1"></i>Assistantes (<span th:text="${#lists.size(assistantes)}">0</span>)
+      </button>
+    </li>
+  </ul>
+
+  <div class="tab-content">
+
+    <!-- Dentistes -->
+    <div class="tab-pane fade show active" id="tabDentistes">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5>Liste des Dentistes</h5>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalDentiste" onclick="resetDentiste()">
+          <i class="bi bi-plus-circle me-1"></i>Nouveau Dentiste
+        </button>
+      </div>
+      <div class="card">
+        <div class="card-body p-0">
+          <table class="table table-hover mb-0">
+            <thead><tr><th>#</th><th>Nom</th><th>Prénom</th><th>Spécialité</th><th>Téléphone</th><th>Actions</th></tr></thead>
+            <tbody>
+              <tr th:each="d : ${dentistes}">
+                <td th:text="${d.id}"></td>
+                <td th:text="${d.nom}"></td>
+                <td th:text="${d.prenom}"></td>
+                <td><span class="badge bg-info text-dark" th:text="${d.specialite}"></span></td>
+                <td th:text="${d.telephone}"></td>
+                <td>
+                  <button class="btn btn-sm btn-warning me-1"
+                          th:data-id="${d.id}" th:data-nom="${d.nom}" th:data-prenom="${d.prenom}" th:data-spec="${d.specialite}" th:data-tel="${d.telephone}"
+                          onclick="editDentiste(this.getAttribute('data-id'), this.getAttribute('data-nom'), this.getAttribute('data-prenom'), this.getAttribute('data-spec'), this.getAttribute('data-tel'))">
+                    <i class="bi bi-pencil"></i>
+                  </button>
+                  <a th:href="@{/admin/dentistes/delete/{id}(id=${d.id})}" class="btn btn-sm btn-danger"
+                     onclick="return confirm('Supprimer ce dentiste ?')">
+                    <i class="bi bi-trash"></i>
+                  </a>
+                </td>
+              </tr>
+              <tr th:if="${#lists.isEmpty(dentistes)}">
+                <td colspan="6" class="text-center text-muted py-3">Aucun dentiste</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Assistantes -->
+    <div class="tab-pane fade" id="tabAssistantes">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5>Liste des Assistantes</h5>
+        <button class="btn btn-info text-white" data-bs-toggle="modal" data-bs-target="#modalAssistante" onclick="resetAssistante()">
+          <i class="bi bi-plus-circle me-1"></i>Nouvelle Assistante
+        </button>
+      </div>
+      <div class="card">
+        <div class="card-body p-0">
+          <table class="table table-hover mb-0">
+            <thead><tr><th>#</th><th>Nom</th><th>Prénom</th><th>Téléphone</th><th>Actions</th></tr></thead>
+            <tbody>
+              <tr th:each="a : ${assistantes}">
+                <td th:text="${a.id}"></td>
+                <td th:text="${a.nom}"></td>
+                <td th:text="${a.prenom}"></td>
+                <td th:text="${a.telephone}"></td>
+                <td>
+                  <button class="btn btn-sm btn-warning me-1"
+                          th:data-id="${a.id}" th:data-nom="${a.nom}" th:data-prenom="${a.prenom}" th:data-tel="${a.telephone}"
+                          onclick="editAssistante(this.getAttribute('data-id'), this.getAttribute('data-nom'), this.getAttribute('data-prenom'), this.getAttribute('data-tel'))">
+                    <i class="bi bi-pencil"></i>
+                  </button>
+                  <a th:href="@{/admin/assistantes/delete/{id}(id=${a.id})}" class="btn btn-sm btn-danger"
+                     onclick="return confirm('Supprimer cette assistante ?')">
+                    <i class="bi bi-trash"></i>
+                  </a>
+                </td>
+              </tr>
+              <tr th:if="${#lists.isEmpty(assistantes)}">
+                <td colspan="5" class="text-center text-muted py-3">Aucune assistante</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Dentiste -->
+  <div class="modal fade" id="modalDentiste" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header bg-primary text-white">
+          <h5 class="modal-title" id="dentisteTitle">Nouveau Dentiste</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <form th:action="@{/admin/dentistes/save}" method="post" th:object="${dentisteDto}">
+          <div class="modal-body">
+            <input type="hidden" th:field="*{id}" id="dId"/>
+            <div class="mb-3">
+              <label class="form-label">Nom *</label>
+              <input type="text" th:field="*{nom}" id="dNom" class="form-control" required/>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Prénom *</label>
+              <input type="text" th:field="*{prenom}" id="dPrenom" class="form-control" required/>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Spécialité</label>
+              <input type="text" th:field="*{specialite}" id="dSpec" class="form-control" placeholder="Ex: Orthodontie"/>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Téléphone</label>
+              <input type="text" th:field="*{telephone}" id="dTel" class="form-control"/>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-1"></i>Enregistrer</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Assistante -->
+  <div class="modal fade" id="modalAssistante" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header bg-info text-white">
+          <h5 class="modal-title" id="assistanteTitle">Nouvelle Assistante</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <form th:action="@{/admin/assistantes/save}" method="post" th:object="${assistanteDto}">
+          <div class="modal-body">
+            <input type="hidden" th:field="*{id}" id="aId"/>
+            <div class="mb-3">
+              <label class="form-label">Nom *</label>
+              <input type="text" th:field="*{nom}" id="aNom" class="form-control" required/>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Prénom *</label>
+              <input type="text" th:field="*{prenom}" id="aPrenom" class="form-control" required/>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Téléphone</label>
+              <input type="text" th:field="*{telephone}" id="aTel" class="form-control"/>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+            <button type="submit" class="btn btn-info text-white"><i class="bi bi-check-circle me-1"></i>Enregistrer</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function resetDentiste() {
+      ['dId','dNom','dPrenom','dSpec','dTel'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('dentisteTitle').textContent = 'Nouveau Dentiste';
+    }
+    function editDentiste(id, nom, prenom, spec, tel) {
+      document.getElementById('dId').value = id;
+      document.getElementById('dNom').value = nom;
+      document.getElementById('dPrenom').value = prenom;
+      document.getElementById('dSpec').value = spec;
+      document.getElementById('dTel').value = tel;
+      document.getElementById('dentisteTitle').textContent = 'Modifier Dentiste';
+      new bootstrap.Modal(document.getElementById('modalDentiste')).show();
+    }
+    function resetAssistante() {
+      ['aId','aNom','aPrenom','aTel'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('assistanteTitle').textContent = 'Nouvelle Assistante';
+    }
+    function editAssistante(id, nom, prenom, tel) {
+      document.getElementById('aId').value = id;
+      document.getElementById('aNom').value = nom;
+      document.getElementById('aPrenom').value = prenom;
+      document.getElementById('aTel').value = tel;
+      document.getElementById('assistanteTitle').textContent = 'Modifier Assistante';
+      new bootstrap.Modal(document.getElementById('modalAssistante')).show();
+    }
+  </script>
+</section>
+</body>
+</html>

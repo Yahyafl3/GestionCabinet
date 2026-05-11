@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, ~{::section})}">
+
+<head>
+  <title>Patients</title>
+</head>
+
+<body>
+  <section>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h4 class="page-title mb-0"><i class="bi bi-people me-2"></i>Gestion des Patients</h4>
+      <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalPatient" onclick="resetForm()">
+        <i class="bi bi-plus-circle me-1"></i>Nouveau Patient
+      </button>
+    </div>
+
+    <!-- Tableau -->
+    <div class="card">
+      <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Nom</th>
+              <th>Prénom</th>
+              <th>CIN</th>
+              <th>Téléphone</th>
+              <th>Email</th>
+              <th>Naissance</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="p : ${patients}">
+              <td th:text="${p.id}"></td>
+              <td th:text="${p.nom}"></td>
+              <td th:text="${p.prenom}"></td>
+              <td><span class="badge bg-secondary" th:text="${p.cin}"></span></td>
+              <td th:text="${p.telephone}"></td>
+              <td th:text="${p.email}"></td>
+              <td th:text="${#dates.format(p.dateNaissance,'dd/MM/yyyy')}"></td>
+              <td>
+                <button class="btn btn-sm btn-warning me-1" th:data-id="${p.id}" th:data-nom="${p.nom}"
+                  th:data-prenom="${p.prenom}" th:data-cin="${p.cin}" th:data-tel="${p.telephone}"
+                  th:data-email="${p.email}" th:data-date="${p.dateNaissance}"
+                  onclick="editPatient(this.getAttribute('data-id'), this.getAttribute('data-nom'), this.getAttribute('data-prenom'), this.getAttribute('data-cin'), this.getAttribute('data-tel'), this.getAttribute('data-email'), this.getAttribute('data-date'))"
+                  title="Modifier">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <a th:href="@{/patients/scan/{id}(id=${p.id})}" class="btn btn-sm btn-info text-white me-1"
+                  title="Scanner CIN">
+                  <i class="bi bi-camera"></i>
+                </a>
+                <a th:href="@{/patients/delete/{id}(id=${p.id})}" class="btn btn-sm btn-danger"
+                  onclick="return confirm('Supprimer ce patient ?')" title="Supprimer">
+                  <i class="bi bi-trash"></i>
+                </a>
+              </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(patients)}">
+              <td colspan="8" class="text-center text-muted py-4">
+                <i class="bi bi-inbox fs-3 d-block mb-2"></i>Aucun patient
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal fade" id="modalPatient" tabindex="-1">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+          <div class="modal-header bg-primary text-white">
+            <h5 class="modal-title" id="modalTitle">Nouveau Patient</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          </div>
+          <form th:action="@{/patients/save}" method="post" th:object="${dto}">
+            <div class="modal-body">
+              <input type="hidden" th:field="*{id}" id="patientId" />
+
+              <div class="row mb-3 pb-3 border-bottom">
+                <div class="col-12">
+                  <label class="form-label text-primary fw-bold"><i class="bi bi-camera me-2"></i>Scan rapide de la CIN
+                    (Optionnel)</label>
+                  <div class="input-group">
+                    <input type="file" class="form-control" id="scanCinInput" accept="image/*">
+                    <button class="btn btn-outline-primary" type="button" onclick="scanCINFile()" id="btnScanCin">
+                      Scanner la carte
+                    </button>
+                  </div>
+                  <small id="scanStatus" class="form-text text-muted">Sélectionnez une image de la carte d'identité pour
+                    extraire automatiquement le CIN, Nom et Prénom.</small>
+                </div>
+              </div>
+
+              <div class="row g-3">
+                <div class="col-md-4">
+                  <label class="form-label">Nom *</label>
+                  <input type="text" th:field="*{nom}" id="fNom" class="form-control" required />
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Prénom *</label>
+                  <input type="text" th:field="*{prenom}" id="fPrenom" class="form-control" required />
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">CIN *</label>
+                  <input type="text" th:field="*{cin}" id="fCin" class="form-control" required />
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Téléphone</label>
+                  <input type="text" th:field="*{telephone}" id="fTel" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Email </label>
+                  <input type="email" th:field="*{email}" id="fEmail" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Date de naissance</label>
+                  <input type="date" th:field="*{dateNaissance}" id="fDate" class="form-control" />
+                </div>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+              <button type="submit" class="btn btn-primary">
+                <i class="bi bi-check-circle me-1"></i>Enregistrer
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      function resetForm() {
+        document.getElementById('patientId').value = '';
+        document.getElementById('fNom').value = '';
+        document.getElementById('fPrenom').value = '';
+        document.getElementById('fCin').value = '';
+        document.getElementById('fTel').value = '';
+        document.getElementById('fEmail').value = '';
+        document.getElementById('fDate').value = '';
+        document.getElementById('scanCinInput').value = '';
+        document.getElementById('scanStatus').textContent = "Sélectionnez une image de la carte d'identité pour extraire automatiquement le CIN, Nom et Prénom.";
+        document.getElementById('modalTitle').textContent = 'Nouveau Patient';
+      }
+
+      function editPatient(id, nom, prenom, cin, tel, email, date) {
+        document.getElementById('patientId').value = id;
+        document.getElementById('fNom').value = nom;
+        document.getElementById('fPrenom').value = prenom;
+        document.getElementById('fCin').value = cin;
+        document.getElementById('fTel').value = tel;
+        document.getElementById('fEmail').value = email;
+        document.getElementById('fDate').value = date ? date.substring(0, 10) : '';
+        document.getElementById('scanCinInput').value = '';
+        document.getElementById('scanStatus').textContent = "Modification manuelle ou via un nouveau scan.";
+        document.getElementById('modalTitle').textContent = 'Modifier Patient';
+        new bootstrap.Modal(document.getElementById('modalPatient')).show();
+      }
+
+      function scanCINFile() {
+        const fileInput = document.getElementById('scanCinInput');
+        if (!fileInput.files || fileInput.files.length === 0) {
+          alert("Veuillez d'abord sélectionner une image de la CIN.");
+          return;
+        }
+
+        const status = document.getElementById('scanStatus');
+        const btn = document.getElementById('btnScanCin');
+
+        status.innerHTML = '<span class="text-primary"><i class="spinner-border spinner-border-sm me-1"></i> Analyse IA en cours...</span>';
+        btn.disabled = true;
+
+        const formData = new FormData();
+        // L'endpoint /api/ocr/scan-cin attend le paramètre "image"
+        formData.append("image", fileInput.files[0]);
+
+        // Appel au bon endpoint qui retourne un JSON structuré {nom, prenom, cin, dateNaissance}
+        fetch('/api/ocr/scan-cin', {
+          method: 'POST',
+          body: formData
+        })
+          .then(response => {
+            if (!response.ok) throw new Error("Erreur serveur lors du scan (HTTP " + response.status + ")");
+            return response.json();
+          })
+          .then(data => {
+            btn.disabled = false;
+            console.log("Données OCR extraites :", data);
+
+            // Vérifier s'il y a une erreur retournée par le serveur
+            if (data.erreur) {
+              throw new Error(data.erreur);
+            }
+
+            let filled = 0;
+
+            // Remplir NOM
+            if (data.nom && data.nom.trim() !== '') {
+              document.getElementById('fNom').value = data.nom.trim().toUpperCase();
+              filled++;
+            }
+
+            // Remplir PRENOM
+            if (data.prenom && data.prenom.trim() !== '') {
+              document.getElementById('fPrenom').value = data.prenom.trim().toUpperCase();
+              filled++;
+            }
+
+            // Remplir CIN
+            if (data.cin && data.cin.trim() !== '') {
+              document.getElementById('fCin').value = data.cin.trim().toUpperCase();
+              filled++;
+            }
+
+            // Remplir DATE DE NAISSANCE
+            // L'IA retourne JJ/MM/AAAA → convertir en AAAA-MM-JJ pour l'input type="date"
+            if (data.dateNaissance && data.dateNaissance.trim() !== '') {
+              const parts = data.dateNaissance.trim().split(/[\/\.\-]/);
+              if (parts.length === 3) {
+                let formattedDate;
+                if (parts[0].length === 4) {
+                  // Déjà au format AAAA-MM-JJ
+                  formattedDate = `${parts[0]}-${parts[1].padStart(2, '0')}-${parts[2].padStart(2, '0')}`;
+                } else {
+                  // Format JJ/MM/AAAA → AAAA-MM-JJ
+                  formattedDate = `${parts[2]}-${parts[1].padStart(2, '0')}-${parts[0].padStart(2, '0')}`;
+                }
+                document.getElementById('fDate').value = formattedDate;
+                filled++;
+              }
+            }
+
+            if (filled > 0) {
+              status.innerHTML = '<span class="text-success"><i class="bi bi-check-circle me-1"></i> Scan terminé. Veuillez vérifier les champs pré-remplis.</span>';
+            } else {
+              status.innerHTML = '<span class="text-warning"><i class="bi bi-exclamation-triangle me-1"></i> Scan terminé, mais aucune information reconnue. Vérifiez la qualité de l\'image.</span>';
+            }
+          })
+          .catch(err => {
+            btn.disabled = false;
+            status.innerHTML = '<span class="text-danger"><i class="bi bi-x-circle me-1"></i> Erreur : ' + err.message + '</span>';
+            console.error("Erreur scan CIN:", err);
+          });
+      }
+    </script>
+  </section>
+</body>
+
+</html>

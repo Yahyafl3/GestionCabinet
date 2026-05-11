@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::section})}">
+<head><title>Factures</title></head>
+<body>
+<section>
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="page-title mb-0"><i class="bi bi-receipt me-2"></i>Gestion des Factures</h4>
+    <button class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#modalFact">
+      <i class="bi bi-plus-circle me-1"></i>Nouvelle Facture
+    </button>
+  </div>
+
+  <div class="card">
+    <div class="card-body p-0">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr><th>#</th><th>Consultation</th><th>Montant</th><th>Date</th><th>Statut</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          <tr th:each="f : ${factures}">
+            <td th:text="${f.id}"></td>
+            <td><span class="badge bg-secondary" th:text="'Cons. #' + ${f.consultationId}"></span></td>
+            <td><strong th:text="${f.montant} + ' DH'"></strong></td>
+            <td th:text="${f.date}"></td>
+            <td>
+              <span class="badge rounded-pill"
+                    th:classappend="${f.statut == 'PAYEE'} ? 'bg-success' :
+                                    (${f.statut == 'EN_ATTENTE'} ? 'bg-warning text-dark' : 'bg-danger')"
+                    th:text="${f.statut}"></span>
+            </td>
+            <td>
+              <a th:href="@{/factures/payer/{id}(id=${f.id})}"
+                 th:if="${f.statut != 'PAYEE'}"
+                 class="btn btn-sm btn-success me-1"
+                 onclick="return confirm('Marquer comme payée ?')"
+                 title="Marquer payée">
+                <i class="bi bi-check-circle"></i>
+              </a>
+              <a th:href="@{/factures/delete/{id}(id=${f.id})}" class="btn btn-sm btn-danger"
+                 onclick="return confirm('Supprimer cette facture ?')">
+                <i class="bi bi-trash"></i>
+              </a>
+            </td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(factures)}">
+            <td colspan="6" class="text-center text-muted py-4">Aucune facture</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="modal fade" id="modalFact" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header bg-danger text-white">
+          <h5 class="modal-title">Nouvelle Facture</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <form th:action="@{/factures/save}" method="post" th:object="${dto}">
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label">Consultation *</label>
+              <select th:field="*{consultationId}" class="form-select" required>
+                <option value="">-- Sélectionner --</option>
+                <option th:each="c : ${consultations}" th:value="${c.id}"
+                        th:text="'#' + ${c.id} + ' — ' + ${c.diagnostic}"></option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Montant (DH) *</label>
+              <input type="number" th:field="*{montant}" class="form-control" min="0" step="0.01" required/>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Date *</label>
+              <input type="date" th:field="*{date}" class="form-control" required/>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Statut</label>
+              <select th:field="*{statut}" class="form-select">
+                <option value="EN_ATTENTE">EN_ATTENTE</option>
+                <option value="PAYEE">PAYEE</option>
+                <option value="ANNULEE">ANNULEE</option>
+              </select>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+            <button type="submit" class="btn btn-danger"><i class="bi bi-check-circle me-1"></i>Enregistrer</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+</body>
+</html>
