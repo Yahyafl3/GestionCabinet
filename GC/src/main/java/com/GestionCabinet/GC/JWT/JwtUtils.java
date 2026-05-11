@@ -11,7 +11,7 @@ import java.util.Date;
 public class JwtUtils {
 
     private final String SECRET_KEY = "CabinetDentaireSecretKey123456789!";
-    private final long EXPIRATION = 3600000; // 24h en ms
+    private final long EXPIRATION = 86400000; // 24h en ms
 
     private Key getKey() {
         return Keys.hmacShaKeyFor(SECRET_KEY.getBytes());

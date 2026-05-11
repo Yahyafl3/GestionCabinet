@@ -18,13 +18,8 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @Service
 public class AssistanteServiceImpl implements AssistanteService {
-    @Autowired
     private final AssistanteRepository assistanteRepository;
-
-    @Autowired
     private final RendezVousRepository rendezVousRepository;
-
-    @Autowired
     private final CalendrierRepository calendrierRepository;
 
 

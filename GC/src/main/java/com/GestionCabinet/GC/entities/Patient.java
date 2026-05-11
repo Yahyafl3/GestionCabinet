@@ -47,10 +47,10 @@ public class Patient extends User {
     @JoinColumn(name = "dossier_medical_id", nullable = true)
     private Dossier_medicale dossierMedicale;
 
-    // Patient ↔ Consultation : 1:1, FK sur Consultation (mappedBy)
+    // Patient ↔ Consultation : 1:N, FK sur Consultation (mappedBy)
     @JsonIgnore
-    @OneToOne(mappedBy = "patient")
-    private Consultation consultation;
+    @OneToMany(mappedBy = "patient", cascade = CascadeType.ALL)
+    private java.util.List<Consultation> consultations = new java.util.ArrayList<>();
 
     // Patient ↔ RendezVous : 1:N, FK sur RendezVous (mappedBy)
     @JsonIgnore

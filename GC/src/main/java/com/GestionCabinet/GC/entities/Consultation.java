@@ -32,9 +32,9 @@ public class Consultation {
     private String traitment;
     private String notes;
 
-    @OneToOne
+    @ManyToOne
     @JoinColumn(name = "patient_id")
-    @JsonIgnoreProperties({"consultation", "rendezVous", "scanCIN", "dossierMedicale", "password", "authorities"})
+    @JsonIgnoreProperties({"consultations", "rendezVous", "scanCIN", "dossierMedicale", "password", "authorities"})
     private Patient patient;
 
     @ManyToOne

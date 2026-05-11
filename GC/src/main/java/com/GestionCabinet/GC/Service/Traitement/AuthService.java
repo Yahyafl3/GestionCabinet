@@ -1,14 +1,11 @@
 package com.GestionCabinet.GC.Service.Traitement;
 
+import org.springframework.security.core.userdetails.UserDetailsService;
+
 import com.GestionCabinet.GC.dto.UtilisateurDTO;
 import com.GestionCabinet.GC.entities.User;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.stereotype.Service;
 
-
-public interface AuthService {
+public interface AuthService extends UserDetailsService {
    User register(UtilisateurDTO dto);
    String login(String username, String password);
-   UserDetails loadUserByUsername(String username);
-
 }
