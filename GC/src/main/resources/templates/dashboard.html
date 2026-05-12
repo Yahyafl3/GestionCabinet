@@ -7,8 +7,9 @@
 <section>
   <h4 class="page-title"><i class="bi bi-speedometer2 me-2"></i>Tableau de bord</h4>
 
+  <!-- Statistiques -->
   <div class="row g-4 mb-4">
-    <div class="col-md-3" sec:authorize="hasAnyRole('ADMIN','ASSISTANTE')">
+    <div class="col-md-2" sec:authorize="hasAnyRole('ADMIN','ASSISTANTE')">
       <div class="card stat-card bg-primary p-3">
         <div class="d-flex justify-content-between align-items-center">
           <div>
@@ -20,7 +21,7 @@
         <a th:href="@{/patients}" class="text-white text-decoration-none small mt-2 d-block">Gérer →</a>
       </div>
     </div>
-    <div class="col-md-3" sec:authorize="hasAnyRole('ADMIN','ASSISTANTE')">
+    <div class="col-md-2" sec:authorize="hasAnyRole('ADMIN','ASSISTANTE')">
       <div class="card stat-card bg-success p-3">
         <div class="d-flex justify-content-between align-items-center">
           <div>
@@ -32,7 +33,7 @@
         <a th:href="@{/rendezvous}" class="text-white text-decoration-none small mt-2 d-block">Gérer →</a>
       </div>
     </div>
-    <div class="col-md-3" sec:authorize="hasAnyRole('ADMIN','DENTISTE')">
+    <div class="col-md-2" sec:authorize="hasAnyRole('ADMIN','DENTISTE')">
       <div class="card stat-card bg-warning p-3">
         <div class="d-flex justify-content-between align-items-center">
           <div>
@@ -44,7 +45,19 @@
         <a th:href="@{/consultations}" class="text-white text-decoration-none small mt-2 d-block">Voir →</a>
       </div>
     </div>
-    <div class="col-md-3" sec:authorize="hasAnyRole('ADMIN','DENTISTE')">
+    <div class="col-md-2">
+      <div class="card stat-card p-3" style="background:#20c997;color:white;">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <div class="small opacity-75">Dossiers</div>
+            <div class="fs-2 fw-bold">📁</div>
+          </div>
+          <i class="bi bi-folder2-open fs-1 opacity-50"></i>
+        </div>
+        <a th:href="@{/dossiers}" style="color:white;" class="text-decoration-none small mt-2 d-block">Voir →</a>
+      </div>
+    </div>
+    <div class="col-md-2" sec:authorize="hasAnyRole('ADMIN','DENTISTE')">
       <div class="card stat-card bg-info p-3">
         <div class="d-flex justify-content-between align-items-center">
           <div>
@@ -56,7 +69,7 @@
         <a th:href="@{/prescriptions}" class="text-white text-decoration-none small mt-2 d-block">Voir →</a>
       </div>
     </div>
-    <div class="col-md-3">
+    <div class="col-md-2">
       <div class="card stat-card bg-danger p-3">
         <div class="d-flex justify-content-between align-items-center">
           <div>
@@ -70,40 +83,89 @@
     </div>
   </div>
 
+  <!-- Calendrier des Rendez-vous — DENTISTE et ASSISTANTE -->
+  <div class="card mb-4" sec:authorize="hasAnyRole('ADMIN','DENTISTE','ASSISTANTE')">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <span><i class="bi bi-calendar3 me-2"></i><strong>Calendrier des Rendez-vous</strong></span>
+      <div>
+        <span class="badge bg-primary me-1">Planifié</span>
+        <span class="badge bg-info me-1">Confirmé</span>
+        <span class="badge bg-success me-1">Terminé</span>
+        <span class="badge bg-danger me-1">Annulé</span>
+        <span class="badge bg-secondary">En attente</span>
+      </div>
+    </div>
+    <div class="card-body">
+      <div id="calendarDashboard"></div>
+    </div>
+  </div>
+
   <!-- Accès rapide -->
   <h5 class="mb-3"><i class="bi bi-lightning me-2"></i>Accès rapide</h5>
   <div class="row g-3">
-    <div class="col-md-3" sec:authorize="hasAnyRole('ADMIN','ASSISTANTE')">
+    <div class="col-md-2" sec:authorize="hasAnyRole('ADMIN','ASSISTANTE')">
       <a th:href="@{/patients}" class="btn btn-outline-primary w-100 py-3">
         <i class="bi bi-person-plus fs-4 d-block mb-1"></i>Nouveau Patient
       </a>
     </div>
-    <div class="col-md-3" sec:authorize="hasAnyRole('ADMIN','ASSISTANTE')">
+    <div class="col-md-2" sec:authorize="hasAnyRole('ADMIN','ASSISTANTE')">
       <a th:href="@{/rendezvous}" class="btn btn-outline-success w-100 py-3">
         <i class="bi bi-calendar-plus fs-4 d-block mb-1"></i>Nouveau RDV
       </a>
     </div>
-    <div class="col-md-3" sec:authorize="hasAnyRole('ADMIN','DENTISTE')">
+    <div class="col-md-2" sec:authorize="hasAnyRole('ADMIN','DENTISTE')">
       <a th:href="@{/consultations}" class="btn btn-outline-warning w-100 py-3">
         <i class="bi bi-clipboard-plus fs-4 d-block mb-1"></i>Nouvelle Consultation
       </a>
     </div>
-    <div class="col-md-3" sec:authorize="hasAnyRole('ADMIN','DENTISTE')">
-      <a th:href="@{/prescriptions}" class="btn btn-outline-info w-100 py-3">
-        <i class="bi bi-capsule fs-4 d-block mb-1"></i>Nouvelle Prescription
+    <div class="col-md-2">
+      <a th:href="@{/dossiers}" class="btn btn-outline-success w-100 py-3" style="border-color:#20c997;color:#20c997;">
+        <i class="bi bi-folder-plus fs-4 d-block mb-1"></i>Dossier Médical
       </a>
     </div>
-    <div class="col-md-3">
+    <div class="col-md-2">
       <a th:href="@{/factures}" class="btn btn-outline-danger w-100 py-3">
         <i class="bi bi-receipt fs-4 d-block mb-1"></i>Nouvelle Facture
       </a>
     </div>
-    <div class="col-md-3" sec:authorize="hasRole('ADMIN')">
+    <div class="col-md-2" sec:authorize="hasRole('ADMIN')">
       <a th:href="@{/admin}" class="btn btn-outline-dark w-100 py-3">
         <i class="bi bi-shield-lock fs-4 d-block mb-1"></i>Gérer Utilisateurs
       </a>
     </div>
   </div>
+
+  <!-- FullCalendar -->
+  <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.css" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js"></script>
+  <script th:inline="javascript">
+    document.addEventListener('DOMContentLoaded', function() {
+      var calEl = document.getElementById('calendarDashboard');
+      if (!calEl) return;
+      var events = /*[[${calendarEventsJson}]]*/ [];
+      var cal = new FullCalendar.Calendar(calEl, {
+        initialView: 'dayGridMonth',
+        locale: 'fr',
+        height: 480,
+        headerToolbar: {
+          left: 'prev,next today',
+          center: 'title',
+          right: 'dayGridMonth,timeGridWeek,listWeek'
+        },
+        events: events,
+        dateClick: function(info) {
+          window.location.href = '/rendezvous?date=' + info.dateStr;
+        },
+        eventClick: function(info) {
+          alert('Rendez-vous : ' + info.event.title + '\nStatut : ' + (info.event.extendedProps.statut || ''));
+        },
+        eventDidMount: function(info) {
+          info.el.title = info.event.title + ' — ' + (info.event.extendedProps.statut || '');
+        }
+      });
+      cal.render();
+    });
+  </script>
 </section>
 </body>
 </html>

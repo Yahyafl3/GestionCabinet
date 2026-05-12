@@ -8,6 +8,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 @Controller
 @RequestMapping("/factures")
@@ -25,6 +26,7 @@ public class FactureMvcController {
         return "factures/list";
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN','ASSISTANTE')")
     @PostMapping("/save")
     public String save(@ModelAttribute FactureDTO dto, RedirectAttributes ra) {
         try {

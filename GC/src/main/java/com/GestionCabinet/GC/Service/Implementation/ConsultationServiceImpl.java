@@ -120,8 +120,14 @@ public class ConsultationServiceImpl implements ConsultationService {
         dto.setDiagnostic(c.getDiagnostic());
         dto.setTraitment(c.getTraitment());
         dto.setNotes(c.getNotes());
-        if (c.getPatient()  != null) dto.setPatientId(c.getPatient().getId());
-        if (c.getDentiste() != null) dto.setDentisteId(c.getDentiste().getId());
+        if (c.getPatient()  != null) {
+            dto.setPatientId(c.getPatient().getId());
+            dto.setPatientNom(c.getPatient().getNom() + " " + c.getPatient().getPrenom());
+        }
+        if (c.getDentiste() != null) {
+            dto.setDentisteId(c.getDentiste().getId());
+            dto.setDentisteNom(c.getDentiste().getNom() + " " + c.getDentiste().getPrenom());
+        }
         return dto;
     }
 }

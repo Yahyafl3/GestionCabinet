@@ -107,6 +107,12 @@ public class DentisteServiceImpl implements DentisteService {
     public void deleteDentiste(Long id) {
         Dentiste dentiste = dentisteRrepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Dentiste non trouvé : " + id));
+        // Désassocier les consultations (mettre dentiste à null) avant suppression
+        if (dentiste.getConsultations() != null) {
+            dentiste.getConsultations().forEach(c -> c.setDentiste(null));
+            consultationRepository.saveAll(dentiste.getConsultations());
+            dentiste.getConsultations().clear();
+        }
         dentisteRrepository.delete(dentiste);
     }
 

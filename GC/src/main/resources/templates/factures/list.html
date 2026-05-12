@@ -6,7 +6,7 @@
 <section>
   <div class="d-flex justify-content-between align-items-center mb-4">
     <h4 class="page-title mb-0"><i class="bi bi-receipt me-2"></i>Gestion des Factures</h4>
-    <button class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#modalFact">
+    <button class="btn btn-danger" sec:authorize="hasAnyRole('ADMIN','ASSISTANTE')" data-bs-toggle="modal" data-bs-target="#modalFact">
       <i class="bi bi-plus-circle me-1"></i>Nouvelle Facture
     </button>
   </div>
@@ -37,6 +37,12 @@
                  title="Marquer payée">
                 <i class="bi bi-check-circle"></i>
               </a>
+              <!-- Télécharger PDF -->
+              <button class="btn btn-sm btn-dark me-1" title="Télécharger PDF"
+                      th:data-id="${f.id}" th:data-montant="${f.montant}" th:data-statut="${f.statut}" th:data-date="${f.date}" th:data-cid="${f.consultationId}"
+                      onclick="downloadFacturePDF(this.getAttribute('data-id'), this.getAttribute('data-montant'), this.getAttribute('data-statut'), this.getAttribute('data-date'), this.getAttribute('data-cid'))">
+                <i class="bi bi-file-earmark-pdf"></i>
+              </button>
               <a th:href="@{/factures/delete/{id}(id=${f.id})}" class="btn btn-sm btn-danger"
                  onclick="return confirm('Supprimer cette facture ?')">
                 <i class="bi bi-trash"></i>
@@ -93,6 +99,76 @@
       </div>
     </div>
   </div>
+  <script>
+    function downloadFacturePDF(id, montant, statut, date, consId) {
+      var now = new Date().toLocaleDateString('fr-FR');
+      var statutColor = statut === 'PAYEE' ? '#000000' : (statut === 'EN_ATTENTE' ? '#555555' : '#888888');
+      var element = document.createElement('div');
+      element.innerHTML = `
+        <div style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; padding: 50px; color: #000; position: relative; background: #fff; min-height: 1000px; border: 1px solid #eee;">
+          <!-- Watermark -->
+          <div style="position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%) rotate(-45deg); font-size: 120px; color: rgba(14, 165, 233, 0.03); font-weight: bold; white-space: nowrap; z-index: 0; pointer-events: none;">CABINET DENTAIRE</div>
+          
+          <div style="position: relative; z-index: 1;">
+            <!-- Header (Blue) -->
+            <div style="text-align: center; border-bottom: 2px solid #000; padding-bottom: 30px; margin-bottom: 40px;">
+              <h1 style="color: #0ea5e9; font-size: 36px; margin: 0; letter-spacing: 2px; text-transform: uppercase;">CABINET DENTAIRE PRO</h1>
+              <p style="color: #0ea5e9; margin: 10px 0 0 0; font-size: 16px;">Date d'émission : ${now}</p>
+            </div>
+            
+            <div style="text-align: left; margin-bottom: 40px;">
+              <h2 style="font-size: 24px; margin: 0; text-transform: uppercase; letter-spacing: 1px; border-left: 5px solid #0ea5e9; padding-left: 15px;">FACTURE N° ${id}</h2>
+            </div>
+
+            <!-- Content Grid (Black & White) -->
+            <div style="display: flex; flex-wrap: wrap; gap: 2px; background: #000; padding: 2px; margin-bottom: 50px;">
+              <div style="flex: 1; min-width: 48%; background: #fff; padding: 20px;">
+                <p style="margin: 0; font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: 1px;">Date de consultation</p>
+                <strong style="font-size: 20px; display: block; margin-top: 5px;">${date || now}</strong>
+              </div>
+              <div style="flex: 1; min-width: 48%; background: #fff; padding: 20px;">
+                <p style="margin: 0; font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: 1px;">Statut du paiement</p>
+                <strong style="font-size: 20px; display: block; margin-top: 5px; color: ${statutColor}; border: 2px solid ${statutColor}; display: inline-block; padding: 4px 12px; border-radius: 4px;">${statut}</strong>
+              </div>
+              <div style="flex: 1; min-width: 48%; background: #fff; padding: 20px;">
+                <p style="margin: 0; font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: 1px;">Consultation Liée</p>
+                <strong style="font-size: 20px; display: block; margin-top: 5px;">Réf. #${consId}</strong>
+              </div>
+            </div>
+
+            <!-- Total Box (Black & White) -->
+            <div style="border: 4px solid #000; padding: 30px; text-align: center; margin-bottom: 50px;">
+              <p style="margin: 0; font-size: 16px; text-transform: uppercase; letter-spacing: 2px; color: #666;">Montant Total à Payer</p>
+              <h2 style="margin: 10px 0 0 0; font-size: 48px; font-weight: bold; letter-spacing: -1px;">${montant} MAD</h2>
+            </div>
+            
+            <div style="margin-top: 60px; padding: 20px; border-top: 1px dashed #ccc;">
+              <p style="margin: 0; font-size: 14px; text-align: justify; color: #555; line-height: 1.6;">Conditions de paiement : Ce document tient lieu de facture officielle. En cas de non-paiement, des pénalités de retard pourront être appliquées conformément à la réglementation en vigueur.</p>
+            </div>
+
+            <div style="text-align: right; margin-top: 40px; padding-right: 40px;">
+              <p style="margin: 0; font-size: 16px; font-weight: bold;">Signature & Cachet</p>
+              <div style="width: 150px; height: 80px; border-bottom: 1px solid #000; display: inline-block; margin-top: 20px;"></div>
+            </div>
+
+            <!-- Footer -->
+            <div style="margin-top: 80px; text-align: center; color: #888; font-size: 11px; border-top: 1px solid #eee; padding-top: 20px;">
+              <p style="margin: 0 0 5px 0;">Cabinet Dentaire Pro — Spécialiste en chirurgie et soins dentaires</p>
+              <p style="margin: 0;">123 Avenue de la Santé, Casablanca, Maroc • Tél: +212 5 00 00 00 00 • Email: contact@cabinetdentaire.ma</p>
+            </div>
+          </div>
+        </div>
+      `;
+      var opt = {
+        margin:       0,
+        filename:     'Facture_' + id + '.pdf',
+        image:        { type: 'jpeg', quality: 0.98 },
+        html2canvas:  { scale: 2, useCORS: true },
+        jsPDF:        { unit: 'in', format: 'a4', orientation: 'portrait' }
+      };
+      html2pdf().set(opt).from(element).save();
+    }
+  </script>
 </section>
 </body>
 </html>

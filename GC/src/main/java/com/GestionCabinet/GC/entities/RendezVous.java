@@ -29,6 +29,7 @@ public class RendezVous {
     private LocalDate date;
     private LocalTime heure;
     @Enumerated(EnumType.STRING)
+    @jakarta.persistence.Column(length = 20)
     private StatutRendezvous statut;
     private String motif;
 

@@ -13,9 +13,11 @@ import com.GestionCabinet.GC.entities.Consultation;
 import com.GestionCabinet.GC.entities.Prescription;
 import com.GestionCabinet.GC.exception.ResourceNotFoundException;
 
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
 @Service
+@Transactional
 @RequiredArgsConstructor
 public class PrescriptionServiceImpl implements PrescriptionService {
 

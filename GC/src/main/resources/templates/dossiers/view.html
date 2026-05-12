@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::section})}">
+<head><title>Dossier Médical</title></head>
+<body>
+<section>
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="page-title mb-0">
+      <i class="bi bi-folder2-open me-2"></i>Dossier Médical —
+      <span th:text="${dossier.patientNom + ' ' + dossier.patientPrenom}"></span>
+    </h4>
+    <div class="d-flex gap-2">
+      <!-- Télécharger PDF -->
+      <button class="btn btn-dark" onclick="imprimerDossier()">
+        <i class="bi bi-file-earmark-pdf me-1"></i>Télécharger PDF
+      </button>
+      <!-- Modifier — ADMIN/ASSISTANTE uniquement -->
+      <a sec:authorize="hasAnyRole('ADMIN','ASSISTANTE')"
+         th:href="@{/dossiers}" class="btn btn-warning">
+        <i class="bi bi-pencil me-1"></i>Modifier
+      </a>
+      <a th:href="@{/dossiers}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Retour
+      </a>
+    </div>
+  </div>
+
+  <!-- Infos Patient -->
+  <div class="card mb-4" id="dossierContent">
+    <div class="card-header text-white" style="background:#20c997;">
+      <i class="bi bi-person-badge me-2"></i>Informations du Patient
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <div class="col-md-4">
+          <p class="text-muted mb-1">Nom complet</p>
+          <p class="fw-bold" th:text="${dossier.patientNom + ' ' + dossier.patientPrenom}"></p>
+        </div>
+        <div class="col-md-4">
+          <p class="text-muted mb-1">CIN</p>
+          <p><span class="badge bg-secondary fs-6" th:text="${dossier.patientCin != null ? dossier.patientCin : '—'}"></span></p>
+        </div>
+        <div class="col-md-4">
+          <p class="text-muted mb-1">Dentiste traitant</p>
+          <p class="fw-bold" th:text="${dossier.nomdentiste != null ? dossier.nomdentiste : '—'}"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenu du Dossier -->
+  <div th:if="${dossier.id != null}">
+    <div class="row g-4">
+      <div class="col-md-6">
+        <div class="card h-100">
+          <div class="card-header bg-warning">
+            <i class="bi bi-clipboard-pulse me-2"></i>Antécédants médicaux
+          </div>
+          <div class="card-body">
+            <p th:text="${dossier.antecedants != null and !#strings.isEmpty(dossier.antecedants) ? dossier.antecedants : 'Aucun antécédant renseigné.'}"></p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card h-100">
+          <div class="card-header bg-danger text-white">
+            <i class="bi bi-exclamation-triangle me-2"></i>Allergies
+          </div>
+          <div class="card-body">
+            <p th:text="${dossier.allergies != null and !#strings.isEmpty(dossier.allergies) ? dossier.allergies : 'Aucune allergie connue.'}"></p>
+          </div>
+        </div>
+      </div>
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header bg-info text-white">
+            <i class="bi bi-search me-2"></i>Observations cliniques
+          </div>
+          <div class="card-body">
+            <p th:text="${dossier.observations != null and !#strings.isEmpty(dossier.observations) ? dossier.observations : 'Aucune observation enregistrée.'}"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pas de dossier -->
+  <div th:if="${dossier.id == null}" class="alert alert-info mt-3">
+    <i class="bi bi-info-circle me-2"></i>
+    Aucun dossier médical n'a encore été créé pour ce patient.
+    <a sec:authorize="hasAnyRole('ADMIN','ASSISTANTE')"
+       th:href="@{/dossiers}" class="alert-link">Créer un dossier →</a>
+  </div>
+
+  <!-- Script PDF -->
+  <script th:inline="javascript">
+    var dossierNom  = /*[[${dossier.patientNom + ' ' + dossier.patientPrenom}]]*/ 'Patient';
+    var dossierCin  = /*[[${dossier.patientCin}]]*/ '';
+    var dossierDent = /*[[${dossier.nomdentiste}]]*/ '';
+    var dossierAnt  = /*[[${dossier.antecedants}]]*/ '';
+    var dossierAll  = /*[[${dossier.allergies}]]*/ '';
+    var dossierObs  = /*[[${dossier.observations}]]*/ '';
+
+    function imprimerDossier() {
+      var w = window.open('', '_blank');
+      var now = new Date().toLocaleDateString('fr-FR');
+      w.document.write(`<!DOCTYPE html><html><head>
+        <meta charset="UTF-8">
+        <title>Dossier Médical - ${dossierNom}</title>
+        <style>
+          * { box-sizing: border-box; }
+          body { font-family: 'Segoe UI', Arial, sans-serif; margin: 0; padding: 40px; color: #333; }
+          .header { text-align: center; padding: 20px 0 25px; border-bottom: 3px solid #20c997; margin-bottom: 30px; }
+          .header h1 { color: #20c997; font-size: 26px; margin: 0 0 8px; }
+          .header .subtitle { color: #666; font-size: 14px; }
+          .patient-card { background: #f0faf7; border-radius: 10px; padding: 20px; margin-bottom: 25px; border-left: 5px solid #20c997; }
+          .patient-card h2 { margin: 0 0 15px; font-size: 18px; color: #20c997; }
+          .patient-info { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; }
+          .info-item label { display: block; font-size: 11px; color: #999; text-transform: uppercase; letter-spacing: 1px; }
+          .info-item span { font-weight: bold; font-size: 15px; }
+          .section { margin-bottom: 20px; border-radius: 8px; overflow: hidden; border: 1px solid #e0e0e0; }
+          .section-header { padding: 10px 16px; font-weight: bold; font-size: 14px; }
+          .section-body { padding: 15px 16px; background: white; line-height: 1.8; white-space: pre-wrap; }
+          .ant-header { background: #fff3cd; color: #856404; }
+          .all-header { background: #f8d7da; color: #721c24; }
+          .obs-header { background: #d1ecf1; color: #0c5460; }
+          .footer { text-align: center; margin-top: 40px; padding-top: 15px; border-top: 1px solid #ddd; color: #999; font-size: 12px; }
+          @media print { body { margin: 20px; } }
+        </style>
+      </head><body>
+        <div class="header">
+          <h1>🦷 Cabinet Dentaire</h1>
+          <div class="subtitle">DOSSIER MÉDICAL CONFIDENTIEL</div>
+        </div>
+        <div class="patient-card">
+          <h2>Informations du Patient</h2>
+          <div class="patient-info">
+            <div class="info-item"><label>Nom complet</label><span>${dossierNom || '—'}</span></div>
+            <div class="info-item"><label>CIN</label><span>${dossierCin || '—'}</span></div>
+            <div class="info-item"><label>Dentiste traitant</label><span>${dossierDent || '—'}</span></div>
+          </div>
+        </div>
+        <div class="section">
+          <div class="section-header ant-header">📋 Antécédants médicaux</div>
+          <div class="section-body">${dossierAnt || 'Aucun antécédant renseigné.'}</div>
+        </div>
+        <div class="section">
+          <div class="section-header all-header">⚠️ Allergies</div>
+          <div class="section-body">${dossierAll || 'Aucune allergie connue.'}</div>
+        </div>
+        <div class="section">
+          <div class="section-header obs-header">🔬 Observations cliniques</div>
+          <div class="section-body">${dossierObs || 'Aucune observation enregistrée.'}</div>
+        </div>
+        <div class="footer">
+          <p>Document généré le ${now} — Cabinet Dentaire | Document confidentiel réservé au personnel médical</p>
+        </div>
+      </body></html>`);
+      w.document.close();
+      setTimeout(() => { w.print(); }, 600);
+    }
+  </script>
+</section>
+</body>
+</html>

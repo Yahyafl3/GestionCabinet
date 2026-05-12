@@ -14,5 +14,7 @@ public class RendezVousDTO {
     private StatutRendezvous statut;
     private String motif;
     private Long patientId;
+    private String patientNom;
     private Long assistanteId;
+    private String assistanteNom;
 }

@@ -10,6 +10,7 @@ import com.GestionCabinet.GC.entities.Patient;
 import com.GestionCabinet.GC.entities.RendezVous;
 import com.GestionCabinet.GC.enumration.StatutRendezvous;
 import com.GestionCabinet.GC.exception.ResourceNotFoundException;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -17,6 +18,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
+@Transactional
 @RequiredArgsConstructor
 public class RendezVousServiceImpl implements RendezVousService {
 
@@ -125,9 +127,13 @@ public class RendezVousServiceImpl implements RendezVousService {
 
         if (rendezVous.getPatient() != null) {
             dto.setPatientId(rendezVous.getPatient().getId());
+            String nomComplet = (rendezVous.getPatient().getNom() != null ? rendezVous.getPatient().getNom() : "") + " " + 
+                                (rendezVous.getPatient().getPrenom() != null ? rendezVous.getPatient().getPrenom() : "");
+            dto.setPatientNom(nomComplet.trim().isEmpty() ? "Patient #" + rendezVous.getPatient().getId() : nomComplet.trim());
         }
         if (rendezVous.getAssistante() != null) {
             dto.setAssistanteId(rendezVous.getAssistante().getId());
+            dto.setAssistanteNom(rendezVous.getAssistante().getUsername());
         }
 
         return dto;

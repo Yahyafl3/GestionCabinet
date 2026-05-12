@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::section})}">
+<head><title>Dossiers Médicaux</title></head>
+<body>
+<section>
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="page-title mb-0"><i class="bi bi-folder2-open me-2"></i>Dossiers Médicaux</h4>
+    <button class="btn btn-teal" sec:authorize="hasAnyRole('ADMIN','ASSISTANTE')"
+            data-bs-toggle="modal" data-bs-target="#modalDossier" onclick="resetDossier()"
+            style="background:#20c997;color:white;">
+      <i class="bi bi-plus-circle me-1"></i>Nouveau Dossier
+    </button>
+  </div>
+
+  <div class="card">
+    <div class="card-body p-0">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>#</th><th>Patient</th><th>CIN</th><th>Antécédants</th><th>Allergies</th><th>Dentiste</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="d : ${dossiers}">
+            <td th:text="${d.id}"></td>
+            <td><strong th:text="${d.patientNom + ' ' + d.patientPrenom}"></strong></td>
+            <td><span class="badge bg-secondary" th:text="${d.patientCin}"></span></td>
+            <td th:text="${#strings.abbreviate(d.antecedants != null ? d.antecedants : '—', 40)}"></td>
+            <td th:text="${#strings.abbreviate(d.allergies != null ? d.allergies : '—', 30)}"></td>
+            <td th:text="${d.nomdentiste != null ? d.nomdentiste : '—'}"></td>
+            <td>
+              <a th:href="@{/dossiers/patient/{pid}(pid=${d.patientId})}"
+                 class="btn btn-sm btn-info text-white me-1" title="Voir le dossier">
+                <i class="bi bi-eye"></i>
+              </a>
+              <!-- Télécharger PDF -->
+              <button class="btn btn-sm btn-dark me-1" title="Télécharger PDF"
+                      th:data-id="${d.id}" th:data-patient="${d.patientNom + ' ' + d.patientPrenom}"
+                      onclick="downloadDossierPDF(this.getAttribute('data-id'), this.getAttribute('data-patient'))">
+                <i class="bi bi-file-earmark-pdf"></i>
+              </button>
+              <!-- Modifier — ADMIN/ASSISTANTE uniquement -->
+              <button sec:authorize="hasAnyRole('ADMIN','ASSISTANTE')"
+                      class="btn btn-sm btn-warning me-1"
+                      th:data-id="${d.id}"
+                      th:data-pid="${d.patientId}"
+                      th:data-ant="${d.antecedants}"
+                      th:data-all="${d.allergies}"
+                      th:data-obs="${d.observations}"
+                      th:data-den="${d.nomdentiste}"
+                      onclick="editDossier(this.getAttribute('data-id'), this.getAttribute('data-pid'), this.getAttribute('data-ant'), this.getAttribute('data-all'), this.getAttribute('data-obs'), this.getAttribute('data-den'))">
+                <i class="bi bi-pencil"></i>
+              </button>
+              <!-- Supprimer — ADMIN/ASSISTANTE uniquement -->
+              <a sec:authorize="hasAnyRole('ADMIN','ASSISTANTE')"
+                 th:href="@{/dossiers/delete/{id}(id=${d.id})}"
+                 class="btn btn-sm btn-danger"
+                 onclick="return confirm('Supprimer ce dossier médical ?')">
+                <i class="bi bi-trash"></i>
+              </a>
+            </td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(dossiers)}">
+            <td colspan="7" class="text-center text-muted py-4">
+              <i class="bi bi-folder2 fs-3 d-block mb-2"></i>Aucun dossier médical
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Modal Dossier — ADMIN/ASSISTANTE -->
+  <div class="modal fade" id="modalDossier" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header text-white" style="background:#20c997;">
+          <h5 class="modal-title" id="dossierTitle">Nouveau Dossier Médical</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <form th:action="@{/dossiers/save}" method="post" th:object="${dto}">
+          <div class="modal-body">
+            <input type="hidden" th:field="*{id}" id="dosId"/>
+            <div class="mb-3">
+              <label class="form-label">Patient *</label>
+              <select th:field="*{patientId}" id="dosPatient" class="form-select" required>
+                <option value="">-- Sélectionner --</option>
+                <option th:each="p : ${patients}" th:value="${p.id}"
+                        th:text="${p.nom + ' ' + p.prenom + ' (' + p.cin + ')'}"></option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Antécédants médicaux</label>
+              <textarea th:field="*{antecedants}" id="dosAnt" class="form-control" rows="3"
+                        placeholder="Ex: Diabète, Hypertension..."></textarea>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Allergies</label>
+              <textarea th:field="*{allergies}" id="dosAll" class="form-control" rows="2"
+                        placeholder="Ex: Pénicilline, latex..."></textarea>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Observations</label>
+              <textarea th:field="*{observations}" id="dosObs" class="form-control" rows="3"
+                        placeholder="Notes cliniques..."></textarea>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Nom du Dentiste</label>
+              <input type="text" th:field="*{nomdentiste}" id="dosDen" class="form-control"
+                     placeholder="Dr. ..."/>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+            <button type="submit" class="btn text-white" style="background:#20c997;">
+              <i class="bi bi-check-circle me-1"></i>Enregistrer
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function resetDossier() {
+      ['dosId','dosAnt','dosAll','dosObs','dosDen'].forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; });
+      document.getElementById('dosPatient').value = '';
+      document.getElementById('dossierTitle').textContent = 'Nouveau Dossier Médical';
+    }
+    function editDossier(id, pid, ant, all, obs, den) {
+      document.getElementById('dosId').value = id || '';
+      document.getElementById('dosPatient').value = pid || '';
+      document.getElementById('dosAnt').value = ant !== 'null' ? ant : '';
+      document.getElementById('dosAll').value = all !== 'null' ? all : '';
+      document.getElementById('dosObs').value = obs !== 'null' ? obs : '';
+      document.getElementById('dosDen').value = den !== 'null' ? den : '';
+      document.getElementById('dossierTitle').textContent = 'Modifier Dossier Médical';
+      new bootstrap.Modal(document.getElementById('modalDossier')).show();
+    }
+    function downloadDossierPDF(id, patientName) {
+      // Générer le PDF côté client via les données de la page
+      const rows = document.querySelectorAll('tbody tr');
+      let dossierData = null;
+      rows.forEach(row => {
+        const btn = row.querySelector('[data-id="' + id + '"]');
+        if (btn) {
+          dossierData = {
+            antecedants: btn.getAttribute('data-ant'),
+            allergies: btn.getAttribute('data-all'),
+            observations: btn.getAttribute('data-obs'),
+            nomdentiste: btn.getAttribute('data-den')
+          };
+        }
+      });
+      generateDossierPDF(id, patientName, dossierData);
+    }
+    function generateDossierPDF(id, patientName, data) {
+      const now = new Date().toLocaleDateString('fr-FR');
+      const element = document.createElement('div');
+      element.innerHTML = `
+        <div style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; padding: 50px; color: #000; position: relative; background: #fff; min-height: 1000px; border: 1px solid #eee;">
+          <!-- Watermark -->
+          <div style="position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%) rotate(-45deg); font-size: 120px; color: rgba(14, 165, 233, 0.03); font-weight: bold; white-space: nowrap; z-index: 0; pointer-events: none;">CABINET DENTAIRE</div>
+          
+          <div style="position: relative; z-index: 1;">
+            <!-- Header (Blue) -->
+            <div style="text-align: center; border-bottom: 2px solid #000; padding-bottom: 30px; margin-bottom: 40px;">
+              <h1 style="color: #0ea5e9; font-size: 36px; margin: 0; letter-spacing: 2px; text-transform: uppercase;">CABINET DENTAIRE PRO</h1>
+              <p style="color: #0ea5e9; margin: 10px 0 0 0; font-size: 16px;">Date d'impression : ${now}</p>
+            </div>
+            
+            <div style="text-align: left; margin-bottom: 40px;">
+              <h2 style="font-size: 24px; margin: 0; text-transform: uppercase; letter-spacing: 1px; border-left: 5px solid #0ea5e9; padding-left: 15px;">DOSSIER MÉDICAL N° ${id}</h2>
+            </div>
+
+            <!-- Content Grid (Black & White) -->
+            <div style="display: flex; flex-wrap: wrap; gap: 2px; background: #000; padding: 2px; margin-bottom: 40px;">
+              <div style="flex: 1; min-width: 48%; background: #fff; padding: 20px;">
+                <p style="margin: 0; font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: 1px;">Patient</p>
+                <strong style="font-size: 20px; display: block; margin-top: 5px;">${patientName}</strong>
+              </div>
+              <div style="flex: 1; min-width: 48%; background: #fff; padding: 20px;">
+                <p style="margin: 0; font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: 1px;">Médecin Responsable</p>
+                <strong style="font-size: 20px; display: block; margin-top: 5px;">${data && data.nomdentiste && data.nomdentiste !== 'null' ? data.nomdentiste : '—'}</strong>
+              </div>
+            </div>
+
+            <div style="border: 2px solid #000; margin-bottom: 25px;">
+              <div style="background: #000; color: #fff; padding: 10px 20px; font-weight: bold; text-transform: uppercase; font-size: 14px; letter-spacing: 1px;">Antécédants Médicaux</div>
+              <div style="padding: 20px; font-size: 16px; line-height: 1.6; white-space: pre-wrap;">${data && data.antecedants && data.antecedants !== 'null' ? data.antecedants : 'Aucun antécédant renseigné.'}</div>
+            </div>
+            
+            <div style="border: 2px solid #000; margin-bottom: 25px;">
+              <div style="background: #000; color: #fff; padding: 10px 20px; font-weight: bold; text-transform: uppercase; font-size: 14px; letter-spacing: 1px;">Allergies Connues</div>
+              <div style="padding: 20px; font-size: 16px; line-height: 1.6; white-space: pre-wrap; color: ${data && data.allergies && data.allergies !== 'null' ? '#000' : '#666'};">${data && data.allergies && data.allergies !== 'null' ? data.allergies : 'Aucune allergie connue.'}</div>
+            </div>
+
+            <div style="border: 1px solid #ccc; margin-bottom: 25px;">
+              <div style="background: #f8f9fa; color: #333; padding: 10px 20px; font-weight: bold; text-transform: uppercase; font-size: 14px; border-bottom: 1px solid #ccc;">Observations Cliniques Globales</div>
+              <div style="padding: 20px; font-size: 15px; line-height: 1.6; white-space: pre-wrap;">${data && data.observations && data.observations !== 'null' ? data.observations : 'Aucune observation.'}</div>
+            </div>
+
+            <!-- Footer -->
+            <div style="position: absolute; bottom: 50px; left: 50px; right: 50px; text-align: center; color: #888; font-size: 11px; border-top: 1px solid #eee; padding-top: 20px;">
+              <p style="margin: 0 0 5px 0;">Strictement Confidentiel — Secret Médical</p>
+              <p style="margin: 0 0 5px 0;">Cabinet Dentaire Pro — Spécialiste en chirurgie et soins dentaires</p>
+              <p style="margin: 0;">123 Avenue de la Santé, Casablanca, Maroc • Tél: +212 5 00 00 00 00</p>
+            </div>
+          </div>
+        </div>
+      `;
+      var opt = {
+        margin:       0,
+        filename:     'Dossier_Medical_' + patientName.replace(/ /g, '_') + '.pdf',
+        image:        { type: 'jpeg', quality: 0.98 },
+        html2canvas:  { scale: 2, useCORS: true },
+        jsPDF:        { unit: 'in', format: 'a4', orientation: 'portrait' }
+      };
+      html2pdf().set(opt).from(element).save();
+    }
+  </script>
+</section>
+</body>
+</html>

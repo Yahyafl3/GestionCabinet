@@ -14,9 +14,12 @@ import com.GestionCabinet.GC.entities.Assistante;
 import com.GestionCabinet.GC.entities.Calendrier;
 import com.GestionCabinet.GC.entities.RendezVous;
 
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+
 @RequiredArgsConstructor
 @Service
+@Transactional
 public class AssistanteServiceImpl implements AssistanteService {
     private final AssistanteRepository assistanteRepository;
     private final RendezVousRepository rendezVousRepository;
@@ -98,6 +101,12 @@ public class AssistanteServiceImpl implements AssistanteService {
     public void deleteAssistante(Long id) {
         Assistante assistante = assistanteRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Assistante non trouvée : " + id));
+        // Désassocier les rendez-vous avant suppression pour éviter les contraintes FK
+        if (assistante.getRendezVous() != null) {
+            assistante.getRendezVous().forEach(r -> r.setAssistante(null));
+            rendezVousRepository.saveAll(assistante.getRendezVous());
+            assistante.getRendezVous().clear();
+        }
         assistanteRepository.delete(assistante);
     }
 }

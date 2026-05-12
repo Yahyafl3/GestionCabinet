@@ -15,9 +15,11 @@ import com.GestionCabinet.GC.entities.Patient;
 import com.GestionCabinet.GC.entities.ScanCIN;
 import com.GestionCabinet.GC.exception.ResourceNotFoundException;
 
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
 @Service
+@Transactional
 @RequiredArgsConstructor
 public class PatientServiceImpl implements PatientService {
 

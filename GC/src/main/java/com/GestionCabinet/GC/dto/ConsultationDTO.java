@@ -17,7 +17,9 @@ public class ConsultationDTO {
     private String traitment;
     private String notes;
     private Long patientId;
+    private String patientNom;
     private Long dentisteId;
+    private String dentisteNom;
     private Long prescriptionId;
     private Long factureId;
 }

@@ -42,6 +42,7 @@ public class SecurityConfig {
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .requestMatchers("/patients/**", "/rendezvous/**", "/ocr/**").hasAnyRole("ADMIN", "ASSISTANTE")
                 .requestMatchers("/consultations/**", "/prescriptions/**").hasAnyRole("ADMIN", "DENTISTE")
+                .requestMatchers("/dossiers/**").authenticated()
                 .requestMatchers("/factures/**", "/calendrier/**", "/dashboard").authenticated()
                 .anyRequest().authenticated()
             )

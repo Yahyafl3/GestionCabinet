@@ -31,13 +31,18 @@
                     th:text="${r.statut}"></span>
             </td>
             <td th:text="${r.motif}"></td>
-            <td th:text="${r.patientId}"></td>
-            <td th:text="${r.assistanteId}"></td>
+            <td th:text="${r.patientNom ?: r.patientId}"></td>
+            <td th:text="${r.assistanteNom ?: r.assistanteId}"></td>
             <td>
               <button class="btn btn-sm btn-warning me-1"
                       th:data-id="${r.id}" th:data-date="${r.date}" th:data-heure="${r.heure}" th:data-statut="${r.statut}" th:data-motif="${r.motif}" th:data-pid="${r.patientId}" th:data-aid="${r.assistanteId}"
                       onclick="editRdv(this.getAttribute('data-id'), this.getAttribute('data-date'), this.getAttribute('data-heure'), this.getAttribute('data-statut'), this.getAttribute('data-motif'), this.getAttribute('data-pid'), this.getAttribute('data-aid'))">
                 <i class="bi bi-pencil"></i>
+              </button>
+              <button class="btn btn-sm btn-dark me-1" title="Télécharger PDF"
+                      th:data-id="${r.id}" th:data-date="${r.date}" th:data-heure="${r.heure}" th:data-statut="${r.statut}" th:data-motif="${r.motif}" th:data-pnom="${r.patientNom}" th:data-anom="${r.assistanteNom}"
+                      onclick="downloadRdvPDF(this.getAttribute('data-id'), this.getAttribute('data-date'), this.getAttribute('data-heure'), this.getAttribute('data-statut'), this.getAttribute('data-motif'), this.getAttribute('data-pnom'), this.getAttribute('data-anom'))">
+                <i class="bi bi-file-earmark-pdf"></i>
               </button>
               <a th:href="@{/rendezvous/delete/{id}(id=${r.id})}" class="btn btn-sm btn-danger"
                  onclick="return confirm('Supprimer ce rendez-vous ?')">
@@ -129,6 +134,95 @@
       document.getElementById('rdvTitle').textContent = 'Modifier Rendez-vous';
       new bootstrap.Modal(document.getElementById('modalRdv')).show();
     }
+    function downloadRdvPDF(id, date, heure, statut, motif, pnom, anom) {
+      var now = new Date().toLocaleDateString('fr-FR');
+      var statutColor = statut === 'PLANIFIE' ? '#000000' : (statut === 'CONFIRME' ? '#555555' : (statut === 'TERMINE' ? '#111111' : (statut === 'ANNULE' ? '#dc3545' : '#888888')));
+      
+      var element = document.createElement('div');
+      element.innerHTML = `
+        <div style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; padding: 50px; color: #000; position: relative; background: #fff; min-height: 1000px; border: 1px solid #eee;">
+          <!-- Watermark -->
+          <div style="position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%) rotate(-45deg); font-size: 120px; color: rgba(14, 165, 233, 0.03); font-weight: bold; white-space: nowrap; z-index: 0; pointer-events: none;">CABINET DENTAIRE</div>
+          
+          <div style="position: relative; z-index: 1;">
+            <!-- Header (Blue) -->
+            <div style="text-align: center; border-bottom: 2px solid #000; padding-bottom: 30px; margin-bottom: 40px;">
+              <h1 style="color: #0ea5e9; font-size: 36px; margin: 0; letter-spacing: 2px; text-transform: uppercase;">CABINET DENTAIRE PRO</h1>
+              <p style="color: #0ea5e9; margin: 10px 0 0 0; font-size: 16px;">Document généré le : ${now}</p>
+            </div>
+            
+            <div style="text-align: left; margin-bottom: 40px;">
+              <h2 style="font-size: 24px; margin: 0; text-transform: uppercase; letter-spacing: 1px; border-left: 5px solid #0ea5e9; padding-left: 15px;">FICHE DE RENDEZ-VOUS N° ${id}</h2>
+            </div>
+
+            <!-- Content Grid (Black & White) -->
+            <div style="display: flex; flex-wrap: wrap; gap: 2px; background: #000; padding: 2px; margin-bottom: 30px;">
+              <div style="flex: 1; min-width: 48%; background: #fff; padding: 20px;">
+                <p style="margin: 0; font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: 1px;">Patient</p>
+                <strong style="font-size: 20px; display: block; margin-top: 5px;">${pnom || '—'}</strong>
+              </div>
+              <div style="flex: 1; min-width: 48%; background: #fff; padding: 20px;">
+                <p style="margin: 0; font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: 1px;">Assistante responsable</p>
+                <strong style="font-size: 20px; display: block; margin-top: 5px;">${anom || '—'}</strong>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 2px; background: #000; padding: 2px; margin-bottom: 50px;">
+              <div style="flex: 1; min-width: 30%; background: #fff; padding: 20px;">
+                <p style="margin: 0; font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: 1px;">Date prévue</p>
+                <strong style="font-size: 20px; display: block; margin-top: 5px;">${date || '—'}</strong>
+              </div>
+              <div style="flex: 1; min-width: 30%; background: #fff; padding: 20px;">
+                <p style="margin: 0; font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: 1px;">Heure</p>
+                <strong style="font-size: 20px; display: block; margin-top: 5px;">${heure ? heure.substring(0,5) : '—'}</strong>
+              </div>
+              <div style="flex: 1; min-width: 30%; background: #fff; padding: 20px;">
+                <p style="margin: 0; font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: 1px;">Statut actuel</p>
+                <strong style="font-size: 16px; display: block; margin-top: 5px; color: ${statutColor}; border: 2px solid ${statutColor}; display: inline-block; padding: 4px 12px; border-radius: 4px;">${statut}</strong>
+              </div>
+            </div>
+            
+            ${motif && motif !== 'null' ? `
+            <div style="border: 4px solid #000; padding: 30px; margin-bottom: 50px;">
+              <p style="margin: 0; font-size: 16px; text-transform: uppercase; letter-spacing: 2px; color: #666;">Motif / Notes complémentaires</p>
+              <h2 style="margin: 15px 0 0 0; font-size: 22px; font-weight: normal; line-height: 1.5; color: #111;">${motif}</h2>
+            </div>` : ''}
+
+            <div style="margin-top: 60px; padding: 20px; border-top: 1px dashed #ccc;">
+              <p style="margin: 0; font-size: 14px; text-align: justify; color: #555; line-height: 1.6;">Veuillez vous présenter au cabinet 10 minutes avant l'heure prévue. En cas d'empêchement, merci de nous prévenir au moins 24h à l'avance.</p>
+            </div>
+
+            <!-- Footer -->
+            <div style="margin-top: 80px; text-align: center; color: #888; font-size: 11px; border-top: 1px solid #eee; padding-top: 20px;">
+              <p style="margin: 0 0 5px 0;">Cabinet Dentaire Pro — Spécialiste en chirurgie et soins dentaires</p>
+              <p style="margin: 0;">123 Avenue de la Santé, Casablanca, Maroc • Tél: +212 5 00 00 00 00 • Email: contact@cabinetdentaire.ma</p>
+            </div>
+          </div>
+        </div>
+      `;
+
+      var opt = {
+        margin:       0,
+        filename:     'Rendez_Vous_' + id + '.pdf',
+        image:        { type: 'jpeg', quality: 0.98 },
+        html2canvas:  { scale: 2, useCORS: true },
+        jsPDF:        { unit: 'in', format: 'a4', orientation: 'portrait' }
+      };
+
+      html2pdf().set(opt).from(element).save();
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const paramDate = urlParams.get('date');
+      if (paramDate) {
+        resetRdv();
+        document.getElementById('rdvDate').value = paramDate;
+        new bootstrap.Modal(document.getElementById('modalRdv')).show();
+        // Clean up URL so it doesn't stay there on refresh
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+    });
   </script>
 </section>
 </body>

@@ -13,7 +13,11 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
+
 @Service
+@Transactional
 @RequiredArgsConstructor
 public class FactureServiceImpl implements FactureService {
 
@@ -68,12 +72,15 @@ public class FactureServiceImpl implements FactureService {
 
 
     @Override
+    @org.springframework.transaction.annotation.Transactional
     public void deleteFactureById(Long id) {
-        if (!factureRepository.existsById(id)) {
-            throw new ResourceNotFoundException(
-                    "Facture introuvable avec l'id : " + id);
+        Facture facture = factureRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Facture introuvable"));
+        if (facture.getConsultation() != null) {
+            facture.getConsultation().setFacture(null);
+            consultationRepository.save(facture.getConsultation());
+            facture.setConsultation(null);
         }
-        factureRepository.deleteById(id);
+        factureRepository.delete(facture);
     }
 
 
